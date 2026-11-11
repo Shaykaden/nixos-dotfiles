@@ -51,12 +51,6 @@
         };
 
         lsp = {
-          nix = {
-            binary = {
-              path_lookup = true;
-            };
-          };
-
           basedpyright = {
             settings = {
               basedpyright = {
@@ -99,7 +93,7 @@
         git_panel = {
           show_count_badge = false;
           diff_stats = true;
-          folder_indicator = true;
+          folder_indicator = "icon";
           file_icons = false;
           tree_view = true;
           collapse_untracked_diff = false;
