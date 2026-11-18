@@ -45,9 +45,11 @@
         LC_TIME = "fr_FR.UTF-8";
       };
 
+      # Clavier US par défaut, AZERTY (fr) en second : bascule avec Alt+Shift
       services.xserver.xkb = {
-        layout = "us";
+        layout = "us,fr";
         variant = "";
+        options = "grp:alt_shift_toggle";
       };
 
       users.users."phos" = {

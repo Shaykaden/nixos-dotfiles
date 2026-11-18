@@ -3,7 +3,7 @@
   flake.nixosModules.ai = {
     imports = [
       self.nixosModules.hermes
-      self.nixosModules.comfyui
+      #self.nixosModules.comfyui
     ];
   };
 

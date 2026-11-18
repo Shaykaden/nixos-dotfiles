@@ -125,6 +125,11 @@
           enable = true;
           max-scroll-amount = "10%";
         };
+        # US par défaut, AZERTY en second ; bascule Alt+Shift
+        keyboard.xkb = {
+          layout = "us,fr";
+          options = "grp:alt_shift_toggle";
+        };
       };
 
       binds = {

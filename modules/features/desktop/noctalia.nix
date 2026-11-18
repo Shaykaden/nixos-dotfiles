@@ -23,7 +23,11 @@
       enable = true;
       settings = {
         cursor.size = 24;
-        keyboard.layout = "us";
+        # Même clavier qu'en session : US, AZERTY, bascule Alt+Shift
+        keyboard = {
+          layout = "us,fr";
+          options = "grp:alt_shift_toggle";
+        };
       };
       cursorTheme = {
         package = pkgs.bibata-cursors;
