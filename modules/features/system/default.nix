@@ -6,6 +6,7 @@
     {
       imports = [
         self.nixosModules.nh
+        self.nixosModules.storage
       ];
 
       nix.settings.experimental-features = [
@@ -73,6 +74,7 @@
   flake.homeModules.system = {
     imports = [
       self.homeModules.secrets
+      self.homeModules.storage
     ];
   };
 }
