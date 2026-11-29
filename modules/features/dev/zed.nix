@@ -160,8 +160,13 @@
           whole_word = false;
         };
 
+        # Menu de complétion dès la première frappe : le seuil de 3 caractères ne
+        # concerne que les mots du tampon, c'est lui qui retarde l'ouverture.
+        # Déclenchement manuel : ctrl-space (`editor::ShowCompletions`, déjà lié
+        # par défaut, rien à ajouter au keymap).
         completions = {
           lsp_fetch_timeout_ms = 1;
+          words_min_length = 1;
         };
 
         document_folding_ranges = "off";
