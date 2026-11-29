@@ -154,12 +154,10 @@
 
         # # TODO: add +10% -10% on [ ]
         # # TODO: fix le petit decalement
-        "super+alt+u".action.set-column-width = "100%";
-        "super+u".action.set-column-width = "33.333%";
-        "super+i".action.set-column-width = "50%";
-        "super+o".action.set-column-width = "66.667%";
-        "super+p".action.set-column-width = "+10%";
-        "super+alt+p".action.set-column-width = "-10%";
+        "super+u".action.set-column-width = "100%";
+        "super+i".action.set-column-width = "66.667%";
+        "super+o".action.set-column-width = "50%";
+        "super+p".action.set-column-width = "33.333%";
 
         "super+1".action.focus-workspace = 1;
         "super+2".action.focus-workspace = 2;
