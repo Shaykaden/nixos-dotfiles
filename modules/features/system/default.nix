@@ -7,6 +7,7 @@
       imports = [
         self.nixosModules.nh
         self.nixosModules.storage
+        self.nixosModules.tack
       ];
 
       nix.settings.experimental-features = [
