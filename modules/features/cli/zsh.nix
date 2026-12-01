@@ -38,6 +38,12 @@
       ];
 
       initContent = ''eval "$(devenv hook zsh)"''; # Devenv autoactivation
+
+      # for tack
+      completionInit = ''
+        fpath=(~/.zfunc $fpath)
+        autoload -Uz compinit && compinit
+      '';
     };
   };
 }
