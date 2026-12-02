@@ -11,6 +11,10 @@
 # all_follow maps input names to the top-level pin they follow
 # opt out per-input with exclude_follow
 [all_follow]
+flake-parts = "flake-parts"
+home-manager = "home-manager"
+treefmt-nix = "treefmt-nix"
+nixpkgs = ["nixpkgs-stable"]
 
 # inputs.<name> fields
 #   url             required, shorturl ok, ?rev=<sha> pins an exact commit
@@ -33,12 +37,10 @@ url = "github:hercules-ci/flake-parts"
 
 [inputs.hermes-agent]
 url = "github:NousResearch/hermes-agent"
+exclude_follow = ["nixpkgs"]
 
 [inputs.home-manager]
 url = "github:nix-community/home-manager"
-
-[inputs.home-manager.follows]
-nixpkgs = "nixpkgs"
 
 [inputs.import-tree]
 url = "github:vic/import-tree"
@@ -52,9 +54,6 @@ url = "github:gmodena/nix-flatpak/?ref=latest"
 [inputs.nix-index-database]
 url = "github:nix-community/nix-index-database"
 
-[inputs.nix-index-database.follows]
-nixpkgs = "nixpkgs"
-
 [inputs.nixcord]
 url = "github:4evy/nixcord"
 
@@ -67,14 +66,8 @@ url = "github:noctalia-dev/noctalia/cachix"
 [inputs.sops-nix]
 url = "github:Mic92/sops-nix"
 
-[inputs.sops-nix.follows]
-nixpkgs = "nixpkgs"
-
 [inputs.treefmt-nix]
 url = "github:numtide/treefmt-nix"
-
-[inputs.treefmt-nix.follows]
-nixpkgs = "nixpkgs"
 
 [inputs.volt-gui]
 url = "github:keygenesis/volt-gui-nix"
@@ -87,7 +80,3 @@ url = "github:xremap/nix-flake"
 
 [inputs.zen-browser]
 url = "github:0xc000022070/zen-browser-flake"
-
-[inputs.zen-browser.follows]
-home-manager = "home-manager"
-nixpkgs = "nixpkgs"
