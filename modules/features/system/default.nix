@@ -76,6 +76,7 @@
     imports = [
       self.homeModules.secrets
       self.homeModules.storage
+      self.homeModules.tack
     ];
   };
 }
