@@ -1,0 +1,93 @@
+# tack pins
+# edit by hand or with tack add / rm / alias
+# nix reads pins.lock.json
+# this file drives tack update
+
+# shorturl schemes
+# scheme rest expands rest into {path}
+[shorturls]
+# gh = "github:{path}"
+
+# all_follow maps input names to the top-level pin they follow
+# opt out per-input with exclude_follow
+[all_follow]
+
+# inputs.<name> fields
+#   url             required, shorturl ok, ?rev=<sha> pins an exact commit
+#   type            flake (default), fetch, or fixed
+#   flake           legacy false means type = "fetch"
+#   follows         { child = "pin" } override map
+#   exclude_follow  all_follow names to skip
+#   dir             subdir holding flake.nix
+#   submodules      fetch git submodules
+#   unpack          fixed-only tarball or file
+[inputs]
+[inputs.chaotic]
+url = "github:chaotic-cx/nyx/nyxpkgs-unstable"
+
+[inputs.comfyui-nix]
+url = "github:utensils/comfyui-nix"
+
+[inputs.flake-parts]
+url = "github:hercules-ci/flake-parts"
+
+[inputs.hermes-agent]
+url = "github:NousResearch/hermes-agent"
+
+[inputs.home-manager]
+url = "github:nix-community/home-manager"
+
+[inputs.home-manager.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.import-tree]
+url = "github:vic/import-tree"
+
+[inputs.niri]
+url = "github:epireyn/niri-flake"
+
+[inputs.nix-flatpak]
+url = "github:gmodena/nix-flatpak/?ref=latest"
+
+[inputs.nix-index-database]
+url = "github:nix-community/nix-index-database"
+
+[inputs.nix-index-database.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.nixcord]
+url = "github:4evy/nixcord"
+
+[inputs.nixpkgs]
+url = "github:nixos/nixpkgs/nixos-unstable"
+
+[inputs.noctalia]
+url = "github:noctalia-dev/noctalia/cachix"
+
+[inputs.sops-nix]
+url = "github:Mic92/sops-nix"
+
+[inputs.sops-nix.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.treefmt-nix]
+url = "github:numtide/treefmt-nix"
+
+[inputs.treefmt-nix.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.volt-gui]
+url = "github:keygenesis/volt-gui-nix"
+
+[inputs.wrapper-modules]
+url = "github:BirdeeHub/nix-wrapper-modules"
+
+[inputs.xremap-flake]
+url = "github:xremap/nix-flake"
+
+[inputs.zen-browser]
+url = "github:0xc000022070/zen-browser-flake"
+
+[inputs.zen-browser.follows]
+home-manager = "home-manager"
+nixpkgs = "nixpkgs"

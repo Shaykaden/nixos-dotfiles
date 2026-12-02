@@ -7,7 +7,7 @@
       enableCompletion = true;
 
       shellAliases = {
-        "update" = "cd /home/phos/dotfiles && nix flake update";
+        "update" = "cd /home/phos/dotfiles && tack update";
         "rebuild" = "nh os switch";
         "hrebuild" = "nh home switch";
         "nix-run" = "nix run nixpkgs#";

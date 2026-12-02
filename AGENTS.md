@@ -1,8 +1,13 @@
 # dotfiles — NixOS déclaratif (flake-parts + import-tree)
 
-Flake NixOS mono-hôte (`nixosConfigurations.phos`) piloté par `flake-parts` et `import-tree` : **tout fichier `.nix` sous `modules/` est importé automatiquement** comme module flake-parts. `flake.nix` ne contient que les inputs, `modules/parts.nix` les réglages du flake (systems, flakeModule home-manager).
+Flake NixOS mono-hôte (`nixosConfigurations.phos`) piloté par `flake-parts` et `import-tree` : **tout fichier `.nix` sous `modules/` est importé automatiquement** comme module flake-parts. `flake.nix` ne fait que brancher les pins tack sur `mkFlake`, `modules/parts.nix` les réglages du flake (systems, flakeModule home-manager).
 
 Hôte `phos` (utilisateur `phos`, home `/home/phos`, hostname `nixos`, `stateVersion` `26.05`), nixpkgs `nixos-unstable`, home-manager intégré comme module NixOS. Un seul utilisateur home-manager, couplé à l'hôte (pas de couche `users/`/`homes/` séparée : choix assumé).
+
+Les inputs ne sont **pas** déclarés dans `flake.nix` : `tack` (voir `.tack/`) les porte.
+`flake.nix` fait `import ./.tack`, `.tack/pins.toml` déclare les pins, `.tack/pins.lock.json`
+fixe les révisions, `tack update` met à jour. `flake.lock` reste vide (`{"nodes":{"root":{}}}`) :
+c'est normal, inutile de le régénérer.
 
 ## Deux axes, à ne pas mélanger
 
@@ -55,7 +60,8 @@ Appliquer (effet de bord : uniquement si l'utilisateur le demande, nécessite su
 ```sh
 nh os switch      # système complet ; programs.nh.flake = /home/phos/dotfiles
 nh home switch    # home-manager seul
-nix flake update  # mise à jour des inputs
+tack update       # mise à jour des pins (réécrit .tack/pins.lock.json)
+tack look         # dérive amont sans toucher au lock
 ```
 
 ## Conventions
@@ -77,13 +83,16 @@ nix flake update  # mise à jour des inputs
 ## Pièges
 
 - **`import-tree` importe *tous* les `.nix` de `modules/`** : une erreur de syntaxe n'importe où casse l'évaluation du flake entier, et un fichier qui n'est pas un module flake-parts la casse aussi. Un fichier destiné à être importé par chemin (module NixOS/home « nu ») doit commencer par `_` (`_hardware.nix`, `_niri-home.nix`), sinon il est pris pour un module flake-parts.
-- **L'arbre git masque les fichiers non suivis.** `nix eval .#…`, `nix build .#checks…` et `nix flake show` sur un flake `git+file://` ne voient que les fichiers suivis : un fichier nouvellement créé est invisible, et une erreur de nom de module se manifeste par `attribute 'x' missing`. Pendant un refactor, valider avec `path:$PWD#…` (qui voit tout) ; pour comparer à l'état commité, utiliser `git+file:///home/phos/dotfiles?ref=refs/heads/main#…`.
+- **L'arbre git masque les fichiers non suivis.** `nix eval .#…`, `nix build .#checks…` et `nix flake show` sur un flake `git+file://` ne voient que les fichiers suivis : un fichier nouvellement créé est invisible, et une erreur de nom de module se manifeste par `attribute 'x' missing`. Pendant un refactor, valider avec `path:$PWD#…` (qui voit tout) ; pour comparer à l'état commité, utiliser `git+file:///home/phos/dotfiles?ref=refs/heads/main#…`. Cas particulier : `flake.nix` importe `./.tack`, donc **`.tack/` doit être suivi par git** (`error: Path '.tack' … is not tracked by Git` sinon ; `git add -N .tack` suffit pour évaluer avant commit).
 - **Deux `drvPath` différents ne prouvent pas une régression** : l'ordre de `home.packages` change le hash à comportement identique. Comparer les ensembles via `nix eval --json … --apply 'ps: builtins.sort builtins.lessThan (map (p: p.name) ps)'` sur `home.packages`, `environment.systemPackages`, `systemd.services`, `environment.etc`, `boot.kernelModules`.
 - **`phosConfiguration` doit rester minimal** : quatre imports côté nixos (`home-manager`, `phosHardware`, le profil, `_hardware.nix`), deux côté home (le profil, `_niri-home.nix`). Toute feature ajoutée là échappe au profil et à la réutilisation.
 - `modules/features/ai/secrets/hermes.yaml` est chiffré SOPS (age, clé `~/.config/sops/age/keys.txt`), consommé par `services.hermes-agent.environmentFiles`. Ne jamais y écrire en clair ; passer par `sops`.
 - `modules/hosts/phos/hardware-configuration.nix` est généré par `nixos-generate-config` — ne pas l'éditer à la main.
 - `secretspec.toml` est un gabarit vide (aucun secret réel) ; `readme.md` est un stub (« installation : »). Ne pas s'appuyer dessus comme documentation.
-- Les alias zsh `rebuild`/`hrebuild`/`update` (`features/cli/zsh.nix`) délèguent à `nh os switch` / `nh home switch` / `nix flake update` sur `/home/phos/dotfiles`.
+- Les alias zsh `rebuild`/`hrebuild`/`update` (`features/cli/zsh.nix`) délèguent à `nh os switch` / `nh home switch` / `tack update` sur `/home/phos/dotfiles`.
+- **tack 1.0.1, pas la doc upstream.** Le résolveur `.tack/default.nix` est généré par `tack init` : il s'occupe du format `pins.toml`, de la résolution transitive et du `follows`. Ne pas l'éditer à la main ; après une mise à jour de tack, `tack init --resolver` le rafraîchit. Le résolveur installé n'accepte que `{ overrides }` — la doc du dépôt (branche `main`, tack 2.x) passe en plus `flakeInputs`, que cette version refuse, donc s'en tenir à `(import ./.tack) { overrides = args.tackOverrides or { }; }`.
+- **flake-parts exige `inputs.self`** : le résolveur ne renvoie que les pins, d'où le `// { inherit self; }` dans `flake.nix`. Le retirer casse `mkFlake` (self introuvable).
+- `tack update` relocke **tous** les pins par défaut ; `tack look` montre la dérive sans écrire, `tack update <nom>` limite à un pin, `--accept` accepte la dérive au lieu d'échouer. `tack undo`/`redo` annulent/refont la dernière édition de `pins.toml`.
 - `devenv/vs/` est un projet Python/uv indépendant (vapoursynth, package `boshi`), non importé par le flake ; `devenv/` n'est pas un output du dépôt.
 - `modules/parts.nix` déclare un seul `systems` (`x86_64-linux`), la seule plateforme utilisée ; ajouter une entrée ici expose `formatter`/`checks` pour cette plateforme.
 - Beaucoup de réglages codent l'identité en dur (`phos`, `/home/phos`, hostname `nixos`, `Europe/Paris`, sortie écran `DP-1`, port `9119` du dashboard hermes) : un renommage touche plusieurs fichiers.
