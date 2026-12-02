@@ -18,12 +18,10 @@
       enable = true;
       gateway.enable = true;
       environmentFiles = [ config.sops.secrets."hermes-env".path ];
-      backend.mode = "dashboard"; # + the browser dashboard on 127.0.0.1:9119
-      backend.port = 9119;
 
       settings = {
         model = {
-          default = "deepseek-flash";
+          default = "deepseek-chat";
           base_url = "https://api.deepseek.com";
         };
       };
@@ -31,7 +29,7 @@
 
     sops = {
       age.keyFile = "${config.home.homeDirectory}/.config/sops/age/keys.txt";
-      defaultSopsFile = ./secrets/hermes.yaml;
+      defaultSopsFile = ../../../secrets.yaml; # racine du dépôt
       secrets."hermes-env" = {
         format = "yaml";
       };
