@@ -9,6 +9,7 @@
     "niri": "github:epireyn/niri-flake",
     "nix-flatpak": "github:gmodena/nix-flatpak/?ref=latest",
     "nix-index-database": "github:nix-community/nix-index-database",
+    "nixarr": "github:nix-media-server/nixarr",
     "nixcord": "github:4evy/nixcord",
     "nixpkgs": "github:nixos/nixpkgs/nixos-unstable",
     "noctalia": "github:noctalia-dev/noctalia/cachix",
@@ -91,6 +92,15 @@
     "rev": "dc814325a5da6712f1eaa5f99cfa5f9ce4aa3cb5",
     "narHash": "sha256-Qe8pt4CGwko+PM9q69RPUXo2SzxUH7IRA0hUMj6rzn4=",
     "lastModified": 1796022594
+  },
+  "nixarr": {
+    "type": "github",
+    "owner": "nix-media-server",
+    "repo": "nixarr",
+    "rev": "8bbadb5c4ccb3e06ce58b8517997c7633db7a51d",
+    "narHash": "sha256-EYipnmyn3N5VxWUHv4S+xIUsPpXIcX2vTW5LyhNEUhc=",
+    "lastModified": 1795431942,
+    "public": true
   },
   "nixcord": {
     "type": "github",

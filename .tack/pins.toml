@@ -80,3 +80,6 @@ url = "github:xremap/nix-flake"
 
 [inputs.zen-browser]
 url = "github:0xc000022070/zen-browser-flake"
+
+[inputs.nixarr]
+url = "github:nix-media-server/nixarr"
