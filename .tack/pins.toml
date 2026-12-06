@@ -38,6 +38,7 @@ url = "github:hercules-ci/flake-parts"
 [inputs.hermes-agent]
 url = "github:NousResearch/hermes-agent"
 exclude_follow = ["nixpkgs"]
+frozen = "8fe89d5fc7f3a359e6518cc84c6f4b0a9e9e0835"
 
 [inputs.home-manager]
 url = "github:nix-community/home-manager"
