@@ -1,7 +1,12 @@
 { inputs, ... }: {
-  flake.nixosModules.hermes = {
-    users.users.phos.linger = true;
-  };
+  flake.nixosModules.hermes =
+    { pkgs, ... }:
+    {
+      users.users.phos.linger = true;
+
+      # binaire visible sur le PATH de l'agent et de l'utilisateur
+      environment.systemPackages = [ pkgs.mcp-nixos ];
+    };
 
   flake.homeModules.hermes = { config, ... }: {
     imports = [
@@ -25,6 +30,10 @@
           base_url = "https://api.deepseek.com";
         };
       };
+
+      # serveur MCP mcp-nixos (paquet fourni par flake.nixosModules.hermes) ;
+      # chemin littéral : le PATH du process de l'agent ne contient pas /run/current-system/sw/bin
+      mcpServers.nixos.command = "/run/current-system/sw/bin/mcp-nixos";
     };
 
     sops = {
