@@ -13,6 +13,7 @@
     "nixcord": "github:4evy/nixcord",
     "nixpkgs": "github:nixos/nixpkgs/nixos-unstable",
     "noctalia": "github:noctalia-dev/noctalia/cachix",
+    "quadlet-nix": "github:mirkolenz/quadlet-nix/v1",
     "sops-nix": "github:Mic92/sops-nix",
     "treefmt-nix": "github:numtide/treefmt-nix",
     "volt-gui": "github:keygenesis/volt-gui-nix",
@@ -130,6 +131,15 @@
     "rev": "bd4a9546821410f60c5f6da726ea9c3c01fce126",
     "narHash": "sha256-vbiPxBgnVHbO1m8eUqWKAdBhC3e0k5zouALEOhzAE0A=",
     "lastModified": 1796568299,
+    "public": true
+  },
+  "quadlet-nix": {
+    "type": "github",
+    "owner": "mirkolenz",
+    "repo": "quadlet-nix",
+    "rev": "bbfa3d412322edda07106500ed2cdf54190dc306",
+    "narHash": "sha256-IiIwOVT3g8+8O7IsKr7eGfs7agwhC0TX6nFlwqnBKWA=",
+    "lastModified": 1795374828,
     "public": true
   },
   "sops-nix": {
