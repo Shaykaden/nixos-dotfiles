@@ -1,7 +1,8 @@
-# Jeux et périphériques de jeu.
+# Services hébergés sur la machine (conteneurs, démons réseau).
 { self, ... }: {
   flake.nixosModules.server = {
     imports = [
+      self.nixosModules.languagetool
     ];
   };
 
