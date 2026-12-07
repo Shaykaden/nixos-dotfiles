@@ -31,6 +31,7 @@ let
   # Home du service : podman rootless y range son stockage
   # (.local/share/containers) à côté des modèles téléchargés.
   dataDir = "/var/lib/languagetool";
+  ngram = "fr,en";
 in
 {
   flake.nixosModules.languagetool =
@@ -78,6 +79,13 @@ in
             outputHashAlgo = "sha256";
             os = "linux";
           };
+
+          # Quadlet ajoute par défaut `Wants=podman-user-wait-network-online.service`
+          # aux unités rootless ; cette unité boucle jusqu'à ce que
+          # network-online.target soit actif (jamais ici) et expire au bout de 90 s,
+          # ce qui bloquait CHAQUE switch pendant 1 min 30. Inutile pour nous :
+          # l'image vient du store et pasta fournit son propre netns.
+          quadletConfig.DefaultDependencies = false;
 
           containerConfig = {
             ContainerName = "languagetool";
