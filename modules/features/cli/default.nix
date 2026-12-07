@@ -8,6 +8,7 @@
       self.homeModules.zoxide
       self.homeModules.tealdeer
       self.homeModules.packages
+      self.homeModules.nix-index
     ];
   };
 }
