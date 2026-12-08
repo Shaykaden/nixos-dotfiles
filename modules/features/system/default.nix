@@ -22,13 +22,6 @@
       boot.loader.efi.canTouchEfiVariables = true;
       boot.loader.systemd-boot.configurationLimit = 20;
 
-      # GC hebdomadaire : purge ce qui dépasse 90 jours
-      nix.gc = {
-        automatic = true;
-        dates = "weekly";
-        options = "--delete-older-than 90d";
-      };
-
       networking.networkmanager.enable = true;
 
       time.timeZone = "Europe/Paris";
