@@ -56,10 +56,6 @@
         ];
       };
 
-      environment.systemPackages = with pkgs; [
-        neovim
-      ];
-
       programs.zsh.enable = true;
       users.defaultUserShell = pkgs.zsh;
       environment.shells = [ pkgs.zsh ];

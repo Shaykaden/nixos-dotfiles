@@ -19,6 +19,9 @@
       nix-output-monitor
 
       htop
+
+      # éditeur
+      neovim
     ];
   };
 }
