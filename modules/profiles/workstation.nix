@@ -8,7 +8,7 @@
       self.nixosModules.dev
       self.nixosModules.gaming
       self.nixosModules.ai
-      self.nixosModules.server
+      self.nixosModules.services
     ];
   };
 

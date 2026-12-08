@@ -1,13 +1,8 @@
 # Services hébergés sur la machine (conteneurs, démons réseau).
 { self, ... }: {
-  flake.nixosModules.server = {
+  flake.nixosModules.services = {
     imports = [
       self.nixosModules.languagetool
-    ];
-  };
-
-  flake.homeModules.server = {
-    imports = [
     ];
   };
 }
