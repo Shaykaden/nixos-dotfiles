@@ -1,18 +1,6 @@
+# Montage des périphériques (udisks2) : le service, pas l'applet de bureau.
 {
   flake.nixosModules.storage = {
     services.udisks2.enable = true;
-  };
-
-  flake.homeModules.storage = { pkgs, ... }: {
-    services.udiskie = {
-      enable = true;
-      settings = {
-        # workaround for
-        # https://github.com/nix-community/home-manager/issues/632
-        program_options = {
-          file_manager = "${pkgs.nautilus}/bin/nautilus";
-        };
-      };
-    };
   };
 }

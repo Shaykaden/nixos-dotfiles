@@ -1,5 +1,6 @@
 # Socle système commun à toute machine NixOS (poste, serveur, futur NAS).
-# Réutilisable tel quel : rien ici n'est propre à un hôte.
+# Réutilisable tel quel : fuseau, locales, clavier et shell sont les mêmes
+# partout. Le bureau vit dans features/desktop/, les comptes dans l'hôte.
 { self, ... }: {
   flake.nixosModules.system =
     { pkgs, ... }:
@@ -47,15 +48,6 @@
         options = "grp:alt_shift_toggle";
       };
 
-      users.users."phos" = {
-        isNormalUser = true;
-        description = "Phos";
-        extraGroups = [
-          "networkmanager"
-          "wheel"
-        ];
-      };
-
       programs.zsh.enable = true;
       users.defaultUserShell = pkgs.zsh;
       environment.shells = [ pkgs.zsh ];
@@ -64,7 +56,6 @@
   flake.homeModules.system = {
     imports = [
       self.homeModules.secrets
-      self.homeModules.storage
       self.homeModules.tack
     ];
   };

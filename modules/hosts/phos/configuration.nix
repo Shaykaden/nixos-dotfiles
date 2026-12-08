@@ -13,6 +13,16 @@
 
       networking.hostName = "nixos";
 
+      # Comptes de la machine ; la config home de chacun est branchée juste en dessous.
+      users.users."phos" = {
+        isNormalUser = true;
+        description = "Phos";
+        extraGroups = [
+          "networkmanager"
+          "wheel"
+        ];
+      };
+
       #==== home-manager configuration
       home-manager.users.phos = self.homeModules.phosConfiguration;
 

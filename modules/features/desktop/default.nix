@@ -15,6 +15,7 @@
 
   flake.homeModules.desktop = {
     imports = [
+      self.homeModules.removable
       self.homeModules.niri
       self.homeModules.noctalia
     ];
