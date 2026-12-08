@@ -38,7 +38,7 @@
       protonup-qt # GUI for installing custom Proton versions like GE_Proton
       steam-run # Use "steam-run ./my-game" to launch in FHS environment used by steam
 
-      inputs.volt-gui.packages.${pkgs.system}.default
+      inputs.volt-gui.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
 
     services.flatpak.packages = [
