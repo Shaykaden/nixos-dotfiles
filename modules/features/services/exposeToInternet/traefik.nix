@@ -44,6 +44,8 @@
           accessLog = {
             filePath = "/var/log/traefik/access.log";
             format = "json";
+            # for crowdsec
+            fields.headers.names.User-Agent = "keep";
           };
 
           entryPoints = {
@@ -90,7 +92,7 @@
             rule = "Host(`languagetool.${domain}`)";
             entryPoints = [ "https" ];
             service = "languagetool";
-            middlewares = [ "lan-only" ];
+            #middlewares = [ "lan-only" ];
             # Demande le certificat à ce resolver : c'est lui qui pilote l'ACME.
             tls.certResolver = "porkbun";
           };
@@ -130,8 +132,22 @@
         443
       ];
 
-      # dossier de l'access log, lisible par le groupe traefik
-      systemd.tmpfiles.rules = [ "d /var/log/traefik 0750 traefik traefik -" ];
+      # dossier de l'access log, créé et chown par systemd (0750 traefik:traefik)
+      systemd.services.traefik.serviceConfig = {
+        LogsDirectory = "traefik";
+        LogsDirectoryMode = "0750";
+      };
+
+      # Traefik ne rotate jamais son access log (et ne le rouvre pas sur signal)
+      services.logrotate.settings.traefik-access = {
+        files = "/var/log/traefik/*.log";
+        size = "20M";
+        rotate = 5;
+        compress = true;
+        missingok = true;
+        notifempty = true;
+        copytruncate = true;
+      };
 
       # Aucune dépendance d'unité vers sops à déclarer ici, et surtout PAS
       # `requires = [ "sops-install-secrets.service" ]` :
