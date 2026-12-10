@@ -4,6 +4,7 @@
     imports = [
       self.nixosModules.languagetool
       self.nixosModules.traefik
+      self.nixosModules.crowdsec
     ];
   };
 }

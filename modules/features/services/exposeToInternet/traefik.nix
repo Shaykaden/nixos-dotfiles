@@ -40,6 +40,12 @@
         staticConfigOptions = {
           log.level = "INFO";
 
+          # lu par crowdsec
+          accessLog = {
+            filePath = "/var/log/traefik/access.log";
+            format = "json";
+          };
+
           entryPoints = {
             http = {
               address = ":80";
@@ -123,6 +129,9 @@
         80
         443
       ];
+
+      # dossier de l'access log, lisible par le groupe traefik
+      systemd.tmpfiles.rules = [ "d /var/log/traefik 0750 traefik traefik -" ];
 
       # Aucune dépendance d'unité vers sops à déclarer ici, et surtout PAS
       # `requires = [ "sops-install-secrets.service" ]` :
