@@ -3,6 +3,7 @@
   flake.nixosModules.services = {
     imports = [
       self.nixosModules.languagetool
+      self.nixosModules.traefik
     ];
   };
 }
