@@ -16,6 +16,9 @@
         hub.collections = [
           "crowdsecurity/linux"
           "crowdsecurity/traefik"
+          # 4 scénarios de flood HTTP (URI aléatoires, cache-buster, UA qui
+          # change, version HTTP invalide) — s'appuie sur http-logs + l'UA.
+          "crowdsecurity/http-dos"
         ];
         # jamais bannir le RFC1918 / loopback (NAT hairpin du modem)
         hub.parsers = [ "crowdsecurity/whitelists" ];
