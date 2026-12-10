@@ -1,8 +1,19 @@
 # Reverse proxy Traefik + certificats Porkbun (DNS-01 natif) + LanguageTool.
 #
-# Pour l'instant : UN seul service exposé (LanguageTool), pas de geoblock, pas
-# de CrowdSec, pas d'Authelia. Le squelette (entryPoints, resolver, provider
-# fichier) est prévu pour les ajouter sans restructurer.
+# Deux façons d'exposer un service, au choix sur chaque router :
+#   - sans `middlewares` : joignable depuis Internet (la route arrive par le
+#     forward 443 de la box, rien ne filtre) ;
+#   - avec `middlewares = [ "lan-only" ]` : joignable depuis le réseau local
+#     seulement, un client extérieur reçoit un 403.
+#
+# La distinction se joue dans Traefik et pas dans le DNS : `*.boshi.moe` est un
+# wildcard vers l'IP publique, les deux résolvent pareil. Depuis la LAN, le
+# hairpin NAT de la Livebox ramène sur la machine en gardant la source
+# (192.168.1.0/24), donc `lan-only` laisse passer. Le certificat est émis
+# pareil dans les deux cas : DNS-01 ne demande rien à joindre.
+#
+# Un entryPoint séparé n'est pas possible sur 443 : le listener est déjà en
+# wildcard (`*:443`), un bind sur une IP précise du même port échoue.
 #
 # Certificats : Traefik embarque lego en interne, donc `dnsChallenge` avec
 # `provider = "porkbun"` suffit. Traefik émet, stocke dans acme.json et
@@ -17,9 +28,6 @@
       domain = "boshi.moe"; # ton domaine Porkbun
       acmeEmail = "porkbun.phoenix034@passmail.net"; # contact Let's Encrypt
       # ───────────────────────────────────────────────────────────────────────
-
-      ltHost = "languagetool.${domain}"; # nom public de LanguageTool
-      ltUpstream = "http://127.0.0.1:8081"; # port publié par le conteneur languagetool
     in
     {
       services.traefik = {
@@ -60,7 +68,7 @@
               # Attend que le TXT soit propagé chez l'autorité avant de rendre la
               # main à Let's Encrypt. En 3.x le champ est sous `propagation`
               # (`dnsChallenge.delayBeforeChecks` n'existe plus : "field not found").
-              propagation.delayBeforeChecks = 10;
+              propagation.delayBeforeChecks = 15;
             };
           };
 
@@ -71,32 +79,70 @@
         };
 
         dynamicConfigOptions.http = {
+          # Public : pas de `middlewares`, rien n'est filtré.
           routers.languagetool = {
-            rule = "Host(`${ltHost}`)";
+            rule = "Host(`languagetool.${domain}`)";
             entryPoints = [ "https" ];
             service = "languagetool";
+            middlewares = [ "lan-only" ];
             # Demande le certificat à ce resolver : c'est lui qui pilote l'ACME.
             tls.certResolver = "porkbun";
           };
 
+          # Local : même forme, plus la ligne `middlewares`. Exemple :
+          #   routers.sonarr = {
+          #     rule = "Host(`sonarr.${domain}`)";
+          #     entryPoints = [ "https" ];
+          #     service = "sonarr";
+          #     middlewares = [ "lan-only" ];
+          #     tls.certResolver = "porkbun";
+          #   };
+
           services.languagetool.loadBalancer.servers = [
-            { url = ltUpstream; }
+            { url = "http://127.0.0.1:8081"; } # port publié par le conteneur
+          ];
+
+          # Ce que `lan-only` accepte. 192.168.1.254 = Livebox, .182 = cette
+          # machine. Le /64 v6 est le préfixe délégué par la Livebox : il peut
+          # changer au reboot de la box, un client qui arriverait en v6 serait
+          # alors refusé (les clients v4 passent par l'IP publique).
+          middlewares."lan-only".ipAllowList.sourceRange = [
+            "127.0.0.1/32"
+            "::1/128"
+            "192.168.1.0/24"
+            "2001:861:3a06:2be0::/64"
           ];
         };
       };
 
-      # 80 pour la redirection, 443 pour le trafic applicatif.
+      # 80 pour la redirection, 443 pour le trafic applicatif. La règle ouvre
+      # les deux familles (v4 et v6) ; ce qui est joignable depuis Internet
+      # dépend ensuite du forward de la box et du wildcard DNS (aucun AAAA
+      # aujourd'hui).
       networking.firewall.allowedTCPPorts = [
         80
         443
       ];
 
-      # Les identifiants Porkbun viennent du fichier sops : il doit exister
-      # avant le démarrage du service.
-      systemd.services.traefik = {
-        after = [ "sops-install-secrets.service" ];
-        requires = [ "sops-install-secrets.service" ];
-      };
+      # Aucune dépendance d'unité vers sops à déclarer ici, et surtout PAS
+      # `requires = [ "sops-install-secrets.service" ]` :
+      #   - par défaut (`sops.useSystemdActivation = false`, soit ni sysusers ni
+      #     userborn) cette unité n'existe pas du tout ; les secrets sont posés
+      #     par le script d'activation `setupSecrets` pendant le switch, donc
+      #     avant que systemd ne démarre la moindre unité ;
+      #   - en mode systemd, sops-install-secrets est `Before=sysinit.target` et
+      #     traefik.service garde ses DefaultDependencies, donc il est déjà
+      #     `After=sysinit.target` : l'ordre est garanti sans rien écrire.
+      # Un `requires` vers une unité absente fait échouer la transaction de
+      # démarrage ("Failed to create traefik.service/start: Unit
+      # sops-install-secrets.service not found"), ce qui laisse le service
+      # `inactive` en silence après un switch. Même chose côté nixpkgs : le seul
+      # module qui référence cette unité (netbird) la met dans une liste
+      # optionnelle vide par défaut.
+      #
+      # Si la clé Porkbun tourne et qu'on veut que traefik reparte avec la
+      # nouvelle valeur, le levier prévu est `restartUnits` (ci-dessous), pas une
+      # dépendance d'ordonnancement.
 
       sops = {
         # Clé age de déchiffrement, hors du dépôt (jamais commitée).
@@ -112,6 +158,9 @@
           owner = "root";
           group = "traefik";
           mode = "0640";
+          # Mécanisme officiel de sops-nix : quand la valeur change, traefik est
+          # redémarré pour relire ses PORKBUN_* (sinon il garde les anciennes).
+          restartUnits = [ "traefik.service" ];
         };
       };
 
