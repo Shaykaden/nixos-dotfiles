@@ -113,7 +113,8 @@
             cscli bouncers delete traefik
           fi
 
-          cscli bouncers add --key "$key" traefik
+          # stdout ne doit pas finir dans le journal : cscli y affiche la clé
+          cscli bouncers add --key "$key" traefik > /dev/null
         '';
         serviceConfig = {
           Type = "oneshot";
