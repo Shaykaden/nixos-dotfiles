@@ -7,7 +7,7 @@
       openFirewall = true;
       environment = {
         LISTEN = "0.0.0.0:45876";
-        SERVICE_PATTERNS = "traefik,crowdsec,crowdsec-firewall-bouncer,home-manager-*,nix-daemon";
+        SERVICE_PATTERNS = "traefik,crowdsec,crowdsec-firewall-bouncer,nix-daemon";
       };
     };
   };

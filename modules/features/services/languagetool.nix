@@ -94,6 +94,8 @@ in
 
           containerConfig = {
             ContainerName = "languagetool";
+            # driver fichier : l'API podman ne relit pas le journal de 783
+            LogDriver = "k8s-file";
             # L'image vient du store : ne jamais tenter de pull (ni réseau, ni
             # résolution du registre si le chargement a échoué).
             Pull = "never";
