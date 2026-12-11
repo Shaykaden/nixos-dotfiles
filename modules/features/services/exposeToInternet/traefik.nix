@@ -107,17 +107,21 @@
             tls.certResolver = "porkbun";
           };
 
-          # Local : même forme, plus la ligne `middlewares`. Exemple :
-          #   routers.sonarr = {
-          #     rule = "Host(`sonarr.${domain}`)";
-          #     entryPoints = [ "https" ];
-          #     service = "sonarr";
-          #     middlewares = [ "lan-only" ];
-          #     tls.certResolver = "porkbun";
-          #   };
-
           services.languagetool.loadBalancer.servers = [
             { url = "http://127.0.0.1:8081"; } # port publié par le conteneur
+          ];
+
+          # LAN uniquement : le hub n'écoute qu'en loopback derrière Traefik.
+          routers.beszel = {
+            rule = "Host(`beszel.${domain}`)";
+            entryPoints = [ "https" ];
+            service = "beszel";
+            middlewares = [ "lan-only" ];
+            tls.certResolver = "porkbun";
+          };
+
+          services.beszel.loadBalancer.servers = [
+            { url = "http://127.0.0.1:8090"; }
           ];
 
           # Bouncer L7 : décisions de la LAPI + requête poussée à l'AppSec

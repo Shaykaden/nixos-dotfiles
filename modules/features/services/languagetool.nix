@@ -35,7 +35,12 @@ let
 in
 {
   flake.nixosModules.languagetool =
-    { config, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       # Utilisateur sans shell ni mot de passe, propriétaire de tout l'état du
       # service. `linger` démarre son manager systemd au boot, sans session.
@@ -121,6 +126,23 @@ in
             # java : largement au-delà des 90 s par défaut de systemd.
             TimeoutStartSec = "1800s";
           };
+        };
+      };
+
+      # Socket de ce conteneur pour l'agent beszel de l'hôte. `BindReadOnlyPaths`
+      # contourne le 0700 de /run/user/783 ; le groupe donne l'accès au socket 0660.
+      services.beszel.agent.environment = lib.mkIf config.services.beszel.agent.enable {
+        DOCKER_HOST = "unix:///run/languagetool-podman.sock";
+      };
+
+      systemd.services.beszel-agent = lib.mkIf config.services.beszel.agent.enable {
+        wants = [ "user@783.service" ];
+        after = [ "user@783.service" ];
+        serviceConfig = {
+          SupplementaryGroups = [ "languagetool" ];
+          BindReadOnlyPaths = [
+            "/run/user/783/podman/podman.sock:/run/languagetool-podman.sock"
+          ];
         };
       };
     };

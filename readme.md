@@ -21,6 +21,7 @@ maintenir. Home-manager est branché comme module NixOS. Un seul hôte : `phos` 
     │   ├── desktop/
     │   ├── dev/
     │   ├── gaming/
+    │   ├── services/
     │   └── system/
     ├── profiles/
     │   ├── base.nix
@@ -39,3 +40,31 @@ maintenir. Home-manager est branché comme module NixOS. Un seul hôte : `phos` 
 ```sh
 nh os -q switch . -H phos
 ```
+
+## Ajouter une machine à Beszel
+
+Le hub tourne sur `phos`, en LAN only : <https://beszel.boshi.moe>. Dans l'UI, *Add System* →
+Host = IP de la machine visée, port `45876` → copier la KEY.
+
+Sur une autre machine NixOS, l'agent seul suffit. La KEY est la clé publique du hub, elle peut
+rester dans `environment` (le store est lisible, mais ce n'est pas un secret) :
+
+```nix
+services.beszel.agent = {
+  enable = true;
+  environment = {
+    KEY = "ssh-ed25519 AAAA…";
+    LISTEN = "0.0.0.0:45876";
+  };
+  openFirewall = true;
+  smartmon.enable = true;
+};
+```
+
+Le hub se connecte en SSH sortant vers `<ip>:45876` : rien à rediriger sur la box de la machine
+surveillée. `openFirewall` n'ouvre que 45876, le module lisant `environment.PORT` (déprécié) et
+non `LISTEN` — un autre port demande d'ouvrir le pare-feu à la main.
+
+Machine hors du LAN, sans port entrant : mode WebSocket, `HUB_URL` + `TOKEN` côté agent (token
+universel dans *Settings → Tokens*) et `DISABLE_SSH = true` côté hub. Une machine non-NixOS prend
+l'installateur amont ou l'image `henrygd/beszel-agent`, avec les mêmes variables.

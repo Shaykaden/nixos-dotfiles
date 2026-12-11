@@ -2,7 +2,7 @@
 { self, ... }: {
   flake.nixosModules.services = {
     imports = [
-      self.nixosModules.beszel
+      self.nixosModules.beszel-hub
       self.nixosModules.languagetool
       self.nixosModules.traefik
       self.nixosModules.crowdsec
