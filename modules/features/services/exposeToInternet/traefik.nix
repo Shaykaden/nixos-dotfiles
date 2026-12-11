@@ -80,6 +80,14 @@
             };
           };
 
+          # Plugin communautaire chargé (et téléchargé au démarrage depuis
+          # plugins.traefik.io) dans /var/lib/traefik/plugins-storage : c'est lui
+          # qui parle à l'AppSec (L7), le bouncer firewall restant en L3.
+          experimental.plugins.crowdsec = {
+            moduleName = "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin";
+            version = "v1.8.1";
+          };
+
           # `providers.file.filename` volontairement ABSENT : le module le
           # renseigne lui-même avec le chemin de la config dynamique qu'il
           # génère (recursiveUpdate sur staticConfigOptions). Le lire ici donne
@@ -87,12 +95,14 @@
         };
 
         dynamicConfigOptions.http = {
-          # Public : pas de `middlewares`, rien n'est filtré.
+          # Public : reçoit le challenge bot (AppSec) mais rien d'autre n'est
+          # filtré. Règle par `Host` donc `/crowdsec-internal` est couvert, ce
+          # qui est obligatoire pour que le challenge puisse être résolu.
           routers.languagetool = {
             rule = "Host(`languagetool.${domain}`)";
             entryPoints = [ "https" ];
             service = "languagetool";
-            #middlewares = [ "lan-only" ];
+            middlewares = [ "crowdsec" ];
             # Demande le certificat à ce resolver : c'est lui qui pilote l'ACME.
             tls.certResolver = "porkbun";
           };
@@ -109,6 +119,17 @@
           services.languagetool.loadBalancer.servers = [
             { url = "http://127.0.0.1:8081"; } # port publié par le conteneur
           ];
+
+          # Bouncer L7 : décisions de la LAPI + requête poussée à l'AppSec
+          # (WAF, et le challenge bot). Clé lue dans le secret sops.
+          middlewares.crowdsec.plugin.crowdsec = {
+            enabled = true;
+            crowdsecMode = "live";
+            crowdsecLapiHost = "127.0.0.1:8080";
+            crowdsecLapiKeyFile = config.sops.secrets."crowdsec-traefik-key".path;
+            crowdsecAppsecEnabled = true;
+            crowdsecAppsecHost = "127.0.0.1:7422";
+          };
 
           # Ce que `lan-only` accepte. 192.168.1.254 = Livebox, .182 = cette
           # machine. Le /64 v6 est le préfixe délégué par la Livebox : il peut
