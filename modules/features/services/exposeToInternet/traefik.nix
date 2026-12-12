@@ -1,5 +1,11 @@
 # Reverse proxy Traefik + certificats Porkbun (DNS-01 natif) + LanguageTool.
 #
+# LanguageTool n'a aucune authentification : le premier segment du chemin fait
+# office de token (`https://languagetool.<domaine>/<token>/v2/check`), parce que
+# l'add-on navigateur ne sait envoyer aucun en-tête. Le token vient de sops et
+# la config dynamique est rendue à l'exécution (cf. `templates.traefik-dynamic`
+# plus bas) : le fichier du store ne contient que le placeholder.
+#
 # Deux façons d'exposer un service, au choix sur chaque router :
 #   - sans `middlewares` : joignable depuis Internet (la route arrive par le
 #     forward 443 de la box, rien ne filtre) ;
@@ -22,16 +28,32 @@
 # (noms imposés par lego, lus dans l'environnement du service).
 {
   flake.nixosModules.traefik =
-    { config, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       # ── À PERSONNALISER ────────────────────────────────────────────────────
       domain = "boshi.moe"; # ton domaine Porkbun
       acmeEmail = "porkbun.phoenix034@passmail.net"; # contact Let's Encrypt
       # ───────────────────────────────────────────────────────────────────────
+
+      # `providers.file.filename` et `directory` sont exclusifs, et le module
+      # force `filename` vers son fichier du store : on régénère donc la config
+      # statique à l'identique (mêmes options, même writer TOML) en pointant la
+      # config dynamique vers le fichier rendu par sops, hors du store.
+      staticConfigFile = (pkgs.formats.toml { }).generate "traefik-static.toml" (
+        lib.recursiveUpdate config.services.traefik.staticConfigOptions {
+          providers.file.filename = "/run/traefik-dynamic/config.yaml";
+        }
+      );
     in
     {
       services.traefik = {
         enable = true;
+        inherit staticConfigFile;
 
         # Fichier d'environnement (lignes `CLE=valeur`) : le module le pose en
         # EnvironmentFile du service, rendant PORKBUN_* visible du binaire.
@@ -91,18 +113,28 @@
           # `providers.file.filename` volontairement ABSENT : le module le
           # renseigne lui-même avec le chemin de la config dynamique qu'il
           # génère (recursiveUpdate sur staticConfigOptions). Le lire ici donne
-          # `null` -> "cannot coerce null to a string".
+          # `null` -> "cannot coerce null to a string". Ici c'est la config
+          # statique régénérée dans le `let` qui porte la valeur (fichier sops).
         };
 
         dynamicConfigOptions.http = {
           # Public : reçoit le challenge bot (AppSec) mais rien d'autre n'est
           # filtré. Règle par `Host` donc `/crowdsec-internal` est couvert, ce
           # qui est obligatoire pour que le challenge puisse être résolu.
+          #
+          # Le token occupe le premier segment du chemin (l'add-on navigateur ne
+          # sait pas envoyer d'en-tête `Authorization`) : sans lui, le routeur
+          # ne matche pas et Traefik renvoie son 404. `languagetool-strip` le
+          # retire AVANT `crowdsec` pour que l'AppSec voie `/v2/...` et applique
+          # son `exclude-api` (sinon le challenge tombe sur les appels de l'API).
           routers.languagetool = {
-            rule = "Host(`languagetool.${domain}`)";
+            rule = "Host(`languagetool.${domain}`) && (PathPrefix(`/__LT_TOKEN__`) || PathPrefix(`/crowdsec-internal`))";
             entryPoints = [ "https" ];
             service = "languagetool";
-            middlewares = [ "crowdsec" ];
+            middlewares = [
+              "languagetool-strip"
+              "crowdsec"
+            ];
             # Demande le certificat à ce resolver : c'est lui qui pilote l'ACME.
             tls.certResolver = "porkbun";
           };
@@ -124,6 +156,8 @@
             { url = "http://127.0.0.1:8090"; }
           ];
 
+          middlewares.languagetool-strip.stripPrefix.prefixes = [ "/__LT_TOKEN__" ];
+
           # Bouncer L7 : décisions de la LAPI + requête poussée à l'AppSec
           # (WAF, et le challenge bot). Clé lue dans le secret sops.
           middlewares.crowdsec.plugin.crowdsec = {
@@ -135,10 +169,6 @@
             crowdsecAppsecHost = "127.0.0.1:7422";
           };
 
-          # Ce que `lan-only` accepte. 192.168.1.254 = Livebox, .182 = cette
-          # machine. Le /64 v6 est le préfixe délégué par la Livebox : il peut
-          # changer au reboot de la box, un client qui arriverait en v6 serait
-          # alors refusé (les clients v4 passent par l'IP publique).
           middlewares."lan-only".ipAllowList.sourceRange = [
             "127.0.0.1/32"
             "::1/128"
@@ -210,6 +240,29 @@
           mode = "0640";
           # Mécanisme officiel de sops-nix : quand la valeur change, traefik est
           # redémarré pour relire ses PORKBUN_* (sinon il garde les anciennes).
+          restartUnits = [ "traefik.service" ];
+        };
+
+        # Token du chemin LanguageTool. Seule cette déclaration compte : le
+        # fichier /run/secrets/languagetool-token n'est lu par personne, c'est
+        # le template ci-dessous qui l'injecte.
+        secrets."languagetool-token" = { };
+
+        # Config dynamique rendue à l'exécution : dans le dépôt public, le token
+        # ne peut pas être littéral, et Traefik ne sait pas relire un secret.
+        # Le fichier du store ne contient donc que le placeholder `<SOPS:…>`,
+        # remplacé par sops à l'activation (avant le démarrage des units) ;
+        # Traefik le lit au démarrage, `watch` n'est pas nécessaire.
+        # `toYAML` de nixpkgs émet du JSON (superset de YAML) : le fichier est
+        # valide pour le provider `file`, à qui l'extension `.yaml` suffit.
+        templates."traefik-dynamic" = {
+          content = lib.replaceStrings [ "__LT_TOKEN__" ] [ config.sops.placeholder."languagetool-token" ] (
+            lib.generators.toYAML { } config.services.traefik.dynamicConfigOptions
+          );
+          path = "/run/traefik-dynamic/config.yaml";
+          owner = null; # uid 0
+          group = "traefik";
+          mode = "0440";
           restartUnits = [ "traefik.service" ];
         };
       };
