@@ -11,6 +11,7 @@
     "nix-index-database": "github:nix-community/nix-index-database",
     "nixarr": "github:nix-media-server/nixarr",
     "nixcord": "github:4evy/nixcord",
+    "nixflix": "github:kiriwalawren/nixflix",
     "nixpkgs": "github:nixos/nixpkgs/nixos-unstable",
     "noctalia": "github:noctalia-dev/noctalia/cachix",
     "quadlet-nix": "github:mirkolenz/quadlet-nix/v1",
@@ -114,6 +115,15 @@
     "rev": "2b66911b3fb51454a24ae8d345caab6331250a73",
     "narHash": "sha256-D5w/BvYUCb0UeVFkVhcIh9RCmZYTqy8A205Pc0+Wwsg=",
     "lastModified": 1796582903,
+    "public": true
+  },
+  "nixflix": {
+    "type": "github",
+    "owner": "kiriwalawren",
+    "repo": "nixflix",
+    "rev": "0050f7807dd86bc0b8daba70914157fb0169a05c",
+    "narHash": "sha256-rrxl1i19mj3LFPyKE1VmgzxRNF1IR9q2Iygv0JVoujk=",
+    "lastModified": 1796985428,
     "public": true
   },
   "nixpkgs": {

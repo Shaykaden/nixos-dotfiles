@@ -87,3 +87,6 @@ url = "github:nix-media-server/nixarr"
 
 [inputs.quadlet-nix]
 url = "github:mirkolenz/quadlet-nix/v1"
+
+[inputs.nixflix]
+url = "github:kiriwalawren/nixflix"
