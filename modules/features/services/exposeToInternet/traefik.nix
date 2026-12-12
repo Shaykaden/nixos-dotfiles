@@ -156,6 +156,44 @@
             { url = "http://127.0.0.1:8090"; }
           ];
 
+          # SSO : Pocket ID (IdP) et Tinyauth (forward-auth pour les apps sans OIDC).
+          routers."pocket-id" = {
+            rule = "Host(`pocketid.${domain}`)";
+            entryPoints = [ "https" ];
+            service = "pocket-id";
+            middlewares = [ "lan-only" ];
+            tls.certResolver = "porkbun";
+          };
+
+          services."pocket-id".loadBalancer.servers = [
+            { url = "http://127.0.0.1:1411"; }
+          ];
+
+          routers.tinyauth = {
+            rule = "Host(`tinyauth.${domain}`)";
+            entryPoints = [ "https" ];
+            service = "tinyauth";
+            middlewares = [ "lan-only" ];
+            tls.certResolver = "porkbun";
+          };
+
+          services.tinyauth.loadBalancer.servers = [
+            { url = "http://127.0.0.1:3000"; }
+          ];
+
+          # Radarr : login OIDC natif (Pocket ID), donc pas de forward-auth.
+          routers.radarr = {
+            rule = "Host(`radarr.${domain}`)";
+            entryPoints = [ "https" ];
+            service = "radarr";
+            middlewares = [ "lan-only" ];
+            tls.certResolver = "porkbun";
+          };
+
+          services.radarr.loadBalancer.servers = [
+            { url = "http://127.0.0.1:7878"; }
+          ];
+
           middlewares.languagetool-strip.stripPrefix.prefixes = [ "/__LT_TOKEN__" ];
 
           # Bouncer L7 : décisions de la LAPI + requête poussée à l'AppSec
@@ -168,6 +206,10 @@
             crowdsecAppsecEnabled = true;
             crowdsecAppsecHost = "127.0.0.1:7422";
           };
+
+          # À poser sur les routers des apps sans OIDC (Prowlarr, Lidarr, ...) :
+          # middlewares = [ "lan-only" "tinyauth" ];
+          middlewares.tinyauth.forwardAuth.address = "http://127.0.0.1:3000/api/auth/traefik";
 
           middlewares."lan-only".ipAllowList.sourceRange = [
             "127.0.0.1/32"
