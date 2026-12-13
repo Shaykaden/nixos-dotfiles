@@ -226,7 +226,7 @@
           # un seul login. Backend = adresse du namespace WireGuard
           # (192.168.15.1) quand le confinement est actif.
           routers.qbittorrent = {
-            rule = "Host(`qbittorrent.${identity.domain}`)";
+            rule = "Host(`qbit.${identity.domain}`)";
             entryPoints = [ "https" ];
             service = "qbittorrent";
             middlewares = [
