@@ -136,7 +136,7 @@
           };
 
           services.languagetool.loadBalancer.servers = [
-            { url = "http://127.0.0.1:8081"; } # port publié par le conteneur
+            { url = "http://127.0.0.1:${toString config.services.languagetool.port}"; }
           ];
 
           # LAN uniquement : le hub n'écoute qu'en loopback derrière Traefik.
@@ -149,7 +149,7 @@
           };
 
           services.beszel.loadBalancer.servers = [
-            { url = "http://127.0.0.1:8090"; }
+            { url = "http://${config.services.beszel.hub.host}:${toString config.services.beszel.hub.port}"; }
           ];
 
           # SSO : Tinyauth (IdP OIDC des arrs + portail éventuel).
@@ -162,7 +162,9 @@
           };
 
           services.tinyauth.loadBalancer.servers = [
-            { url = "http://127.0.0.1:3000"; }
+            {
+              url = "http://${config.services.tinyauth.settings.SERVER_ADDRESS}:${toString config.services.tinyauth.settings.SERVER_PORT}";
+            }
           ];
 
           # Radarr : login OIDC natif sur Tinyauth, donc pas de forward-auth.
@@ -175,7 +177,9 @@
           };
 
           services.radarr.loadBalancer.servers = [
-            { url = "http://127.0.0.1:7878"; }
+            {
+              url = "http://${config.nixflix.radarr.connectionAddress}:${toString config.nixflix.radarr.config.hostConfig.port}";
+            }
           ];
 
           routers.sonarr = {
@@ -187,7 +191,9 @@
           };
 
           services.sonarr.loadBalancer.servers = [
-            { url = "http://127.0.0.1:8989"; }
+            {
+              url = "http://${config.nixflix.sonarr.connectionAddress}:${toString config.nixflix.sonarr.config.hostConfig.port}";
+            }
           ];
 
           # Profilarr : login OIDC natif sur Tinyauth, donc pas de forward-auth.
@@ -202,7 +208,7 @@
           };
 
           services.profilarr.loadBalancer.servers = [
-            { url = "http://127.0.0.1:6868"; }
+            { url = "http://127.0.0.1:${toString config.services.profilarr.port}"; }
           ];
 
           # Prowlarr : pas d'OIDC natif, donc forward-auth tinyauth.
@@ -218,7 +224,9 @@
           };
 
           services.prowlarr.loadBalancer.servers = [
-            { url = "http://127.0.0.1:9696"; }
+            {
+              url = "http://${config.nixflix.prowlarr.connectionAddress}:${toString config.nixflix.prowlarr.config.hostConfig.port}";
+            }
           ];
 
           # qBittorrent : pas d'OIDC natif, donc forward-auth tinyauth ; la
@@ -252,7 +260,9 @@
           };
 
           services.qui.loadBalancer.servers = [
-            { url = "http://127.0.0.1:${toString config.services.qui.settings.port}"; }
+            {
+              url = "http://${config.services.qui.settings.host}:${toString config.services.qui.settings.port}";
+            }
           ];
 
           middlewares.languagetool-strip.stripPrefix.prefixes = [ "/__LT_TOKEN__" ];

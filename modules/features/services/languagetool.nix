@@ -19,8 +19,6 @@ let
   # sha256 du tarball produit par nix-prefetch-docker (imageName/imageTag identiques)
   imageHash = "sha256-DodsP9lehwXm3IJZCWkr/KIov3m9ZR6GifHdvov+p/c=";
 
-  port = 8081;
-
   # UID/GID attendu DANS le conteneur : l'entrypoint de l'image tourne en
   # `languagetool` (783) et refuse de chown sans CAP_CHOWN — on ne lui en donne
   # aucune. `keep-id` projette cet uid sur l'utilisateur système, donc les
@@ -43,6 +41,7 @@ in
     let
       serviceUser = identity.containers.user;
       serviceUid = config.users.users.${serviceUser}.uid;
+      port = config.services.languagetool.port;
     in
     {
       # /ngrams (modèles ngram) et /fasttext (modèle d'identification de langue)
