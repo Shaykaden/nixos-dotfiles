@@ -11,9 +11,13 @@
 
       radarr = {
         enable = true;
-        # mediaDirs (useful ?)
+        mediaDirs = [
+          "${toString config.nixflix.mediaDir}/films"
+          "${toString config.nixflix.mediaDir}/films-animation"
+        ];
         config = {
           apiKey._secret = config.sops.secrets."arrs/radarr/apikey".path;
+          mediaManagement.downloadPropersAndRepacks = "doNotPrefer";
           hostConfig = {
             applicationUrl = "https://radarr.${identity.domain}";
             authenticationMethod = "oidc";
@@ -35,8 +39,13 @@
 
       sonarr = {
         enable = true;
+        mediaDirs = [
+          "${toString config.nixflix.mediaDir}/series"
+          "${toString config.nixflix.mediaDir}/animes"
+        ];
         config = {
           apiKey._secret = config.sops.secrets."arrs/sonarr/apikey".path;
+          mediaManagement.downloadPropersAndRepacks = "doNotPrefer";
           hostConfig = {
             applicationUrl = "https://sonarr.${identity.domain}";
             authenticationMethod = "oidc";
