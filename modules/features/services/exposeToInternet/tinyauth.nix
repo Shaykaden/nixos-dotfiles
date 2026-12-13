@@ -1,0 +1,50 @@
+{
+  flake.nixosModules.tinyauth =
+    { config, ... }:
+    let
+      dataDir = config.services.tinyauth.dataDir;
+    in
+    {
+      services.tinyauth = {
+        enable = true;
+
+        settings = {
+          APPURL = "https://tinyauth.boshi.moe";
+          SERVER_ADDRESS = "127.0.0.1";
+          SERVER_PORT = 3000;
+          AUTH_TRUSTEDPROXIES = "127.0.0.1/32";
+          AUTH_SECURECOOKIE = true;
+
+          # utilisateurs dans un secret sops : user:bcrypt[:totp]
+          AUTH_USERSFILE = config.sops.secrets."tinyauth-users".path;
+          AUTH_USERATTRIBUTES_PHOS_EMAIL = "phos@boshi.moe";
+          AUTH_USERATTRIBUTES_PHOS_NAME = "phos";
+
+          # tinyauth est l'IdP OIDC des arrs (issuer = APPURL)
+          OIDC_PRIVATEKEYPATH = "${dataDir}/oidc-private.pem";
+          OIDC_PUBLICKEYPATH = "${dataDir}/oidc-public.pem";
+
+          OIDC_CLIENTS_RADARR_NAME = "Radarr";
+          OIDC_CLIENTS_RADARR_CLIENTID = "radarr";
+          OIDC_CLIENTS_RADARR_CLIENTSECRETFILE = config.sops.secrets."radarr-oidc-secret".path;
+          OIDC_CLIENTS_RADARR_TRUSTEDREDIRECTURIS = "https://radarr.boshi.moe/signin-oidc";
+        };
+      };
+
+      # tinyauth lit ces fichiers lui-même (pas systemd) : le user du service doit y accéder.
+      sops.secrets."tinyauth-users" = {
+        owner = config.services.tinyauth.user;
+        mode = "0400";
+        restartUnits = [ "tinyauth.service" ];
+      };
+
+      sops.secrets."radarr-oidc-secret" = {
+        owner = config.services.tinyauth.user;
+        mode = "0400";
+        restartUnits = [
+          "tinyauth.service"
+          "radarr-config.service"
+        ];
+      };
+    };
+}
