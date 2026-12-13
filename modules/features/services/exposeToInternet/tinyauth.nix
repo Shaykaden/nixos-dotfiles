@@ -33,6 +33,11 @@
           OIDC_CLIENTS_SONARR_CLIENTID = "sonarr";
           OIDC_CLIENTS_SONARR_CLIENTSECRETFILE = config.sops.secrets."tinyauth/arrs-oidc-secret".path;
           OIDC_CLIENTS_SONARR_TRUSTEDREDIRECTURIS = "https://sonarr.${identity.domain}/signin-oidc";
+
+          OIDC_CLIENTS_PROFILARR_NAME = "Profilarr";
+          OIDC_CLIENTS_PROFILARR_CLIENTID = "profilarr";
+          OIDC_CLIENTS_PROFILARR_CLIENTSECRETFILE = config.sops.secrets."tinyauth/arrs-oidc-secret".path;
+          OIDC_CLIENTS_PROFILARR_TRUSTEDREDIRECTURIS = "https://profilarr.${identity.domain}/auth/oidc/callback";
         };
       };
 

@@ -4,8 +4,8 @@
 # build par `dockerTools.pullImage` : si le digest est faux ou l'image retirée du
 # registre, `nix build` échoue. Rien n'est appliqué à moitié au switch.
 #
-# Rootless : les units vivent dans le manager systemd de l'utilisateur système
-# `languagetool` (uid = ...), pas dans celui de PID 1. Podman et conmon tournent
+# Rootless : l'unit vit dans le manager systemd de l'utilisateur système partagé
+# `containers` (identity.nix), pas dans celui de PID 1. Podman et conmon tournent
 # donc sans privilège : une évasion du conteneur ne donne pas root, et l'évasion
 # du user namespace ne donne même pas le compte `phos`.
 #
@@ -23,47 +23,36 @@ let
 
   # UID/GID attendu DANS le conteneur : l'entrypoint de l'image tourne en
   # `languagetool` (783) et refuse de chown sans CAP_CHOWN — on ne lui en donne
-  # aucune. `keep-id` projette cet uid sur l'utilisateur système ci-dessous, donc
-  # les volumes appartiennent à ce dernier et restent inscriptibles.
+  # aucune. `keep-id` projette cet uid sur l'utilisateur système, donc les
+  # volumes appartiennent à ce dernier et restent inscriptibles.
   containerUid = 783;
   containerGid = 783;
 
-  # Home du service : podman rootless y range son stockage
-  # (.local/share/containers) à côté des modèles téléchargés.
+  # État du service, hors du home de l'utilisateur partagé : un `podman system
+  # reset` du manager n'emporte alors pas les modèles téléchargés.
   dataDir = "/var/lib/languagetool";
-  ngram = "fr,en";
 in
 {
   flake.nixosModules.languagetool =
     {
       config,
+      identity,
       lib,
       pkgs,
       ...
     }:
+    let
+      serviceUser = identity.containers.user;
+      serviceUid = config.users.users.${serviceUser}.uid;
+    in
     {
-      # Utilisateur sans shell ni mot de passe, propriétaire de tout l'état du
-      # service. `linger` démarre son manager systemd au boot, sans session.
-      # uid/gid fixés à 783 (et non alloués dynamiquement) parce que quadlet-nix
-      # en a besoin à l'évaluation pour choisir le manager systemd.
-      users.groups.languagetool.gid = containerGid;
-      users.users.languagetool = {
-        isSystemUser = true;
-        uid = containerUid;
-        group = "languagetool";
-        home = dataDir;
-        createHome = true;
-        linger = true;
-        autoSubUidGidRange = true;
-      };
-
       # /ngrams (modèles ngram) et /fasttext (modèle d'identification de langue)
       # sont téléchargés au premier démarrage : les deux doivent exister et être
       # inscriptibles par le service, sinon le conteneur sort en erreur (racine
       # en lecture seule).
       systemd.tmpfiles.rules = [
-        "d ${dataDir}/ngrams 0750 languagetool languagetool -"
-        "d ${dataDir}/fasttext 0750 languagetool languagetool -"
+        "d ${dataDir}/ngrams 0750 ${serviceUser} ${serviceUser} -"
+        "d ${dataDir}/fasttext 0750 ${serviceUser} ${serviceUser} -"
       ];
 
       virtualisation.quadlet = {
@@ -72,7 +61,7 @@ in
         containers.languagetool = {
           # Manager systemd propriétaire de l'unit : c'est CE champ qui rend le
           # conteneur rootless (null = unit système, podman rootful).
-          uid = config.users.users.languagetool.uid;
+          uid = serviceUid;
 
           # Chargée depuis le store au démarrage (ExecStartPre) et taguée par le
           # hash du store : aucun registre, aucun pull réseau sur la machine.
@@ -131,19 +120,21 @@ in
         };
       };
 
-      # Socket de ce conteneur pour l'agent beszel de l'hôte. `BindReadOnlyPaths`
-      # contourne le 0700 de /run/user/783 ; le groupe donne l'accès au socket 0660.
+      # Socket podman de l'utilisateur partagé, pour l'agent beszel de l'hôte :
+      # il énumère tous les quadlets de cet uid, pas seulement languagetool.
+      # `BindReadOnlyPaths` contourne le 0700 de /run/user/<uid> ; le groupe
+      # donne l'accès au socket 0660.
       services.beszel.agent.environment = lib.mkIf config.services.beszel.agent.enable {
-        DOCKER_HOST = "unix:///run/languagetool-podman.sock";
+        DOCKER_HOST = "unix:///run/${serviceUser}-podman.sock";
       };
 
       systemd.services.beszel-agent = lib.mkIf config.services.beszel.agent.enable {
-        wants = [ "user@783.service" ];
-        after = [ "user@783.service" ];
+        wants = [ "user@${toString serviceUid}.service" ];
+        after = [ "user@${toString serviceUid}.service" ];
         serviceConfig = {
-          SupplementaryGroups = [ "languagetool" ];
+          SupplementaryGroups = [ serviceUser ];
           BindReadOnlyPaths = [
-            "/run/user/783/podman/podman.sock:/run/languagetool-podman.sock"
+            "/run/user/${toString serviceUid}/podman/podman.sock:/run/${serviceUser}-podman.sock"
           ];
         };
       };

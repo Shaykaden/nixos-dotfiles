@@ -190,6 +190,21 @@
             { url = "http://127.0.0.1:8989"; }
           ];
 
+          # Profilarr : login OIDC natif sur Tinyauth, donc pas de forward-auth.
+          # La progression des jobs arrive en SSE sur /jobs/events : ne pas lui
+          # ajouter de middleware de buffering.
+          routers.profilarr = {
+            rule = "Host(`profilarr.${identity.domain}`)";
+            entryPoints = [ "https" ];
+            service = "profilarr";
+            middlewares = [ "lan-only" ];
+            tls.certResolver = "porkbun";
+          };
+
+          services.profilarr.loadBalancer.servers = [
+            { url = "http://127.0.0.1:6868"; }
+          ];
+
           # Prowlarr : pas d'OIDC natif, donc forward-auth tinyauth.
           routers.prowlarr = {
             rule = "Host(`prowlarr.${identity.domain}`)";
