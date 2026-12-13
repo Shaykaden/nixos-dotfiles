@@ -1,6 +1,6 @@
 # Profilarr (gestion des quality profiles et custom formats Radarr/Sonarr) et son
 # parser, en conteneurs quadlet/Podman ROOTLESS sous l'utilisateur système partagé
-# `containers` (identity.nix) : même manager systemd, même socket podman pour
+# `podman` (identity.nix) : même manager systemd, même socket podman pour
 # l'agent beszel, un seul uid à gérer.
 #
 # Les deux images sont figées par digest et chargées depuis le store : aucun
@@ -19,16 +19,11 @@
       port = 6868;
       dataDir = "/var/lib/profilarr";
 
-      # uid `profilarr` de l'image (home = /config). L'entrypoint détecte qu'il
-      # n'est pas root et saute useradd/chown ; `keep-id` projette cet uid sur
-      # l'utilisateur du service, qui possède déjà `/config`.
       containerUid = 1000;
 
       serviceUser = identity.containers.user;
       serviceUid = config.users.users.${serviceUser}.uid;
 
-      # Lu par profilarr lui-même via OIDC_CLIENT_SECRET_FILE, donc propriété de
-      # l'utilisateur du service (et non de root comme les secrets des *arr).
       oidcSecret = config.sops.secrets."profilarr/oidc-client-secret";
 
       pullImage =
@@ -70,9 +65,10 @@
         # mais sans lui Profilarr masque l'onglet de test : ~50 Mo de RAM.
         containers.profilarr-parser = {
           uid = serviceUid;
-          imagePackage = pullImage "ghcr.io/dictionarry-hub/profilarr-parser"
-            "sha256:234084df7037e76b98c66f5ab220dc0d10ef8f34145ded57b9af257f057bdda6"
-            "sha256-2RhkTdIwAZ5Xyak1UFd2BVcul80dtGltzS3JvhHbkKQ=";
+          imagePackage =
+            pullImage "ghcr.io/dictionarry-hub/profilarr-parser"
+              "sha256:234084df7037e76b98c66f5ab220dc0d10ef8f34145ded57b9af257f057bdda6"
+              "sha256-2RhkTdIwAZ5Xyak1UFd2BVcul80dtGltzS3JvhHbkKQ=";
 
           # Sans ça, chaque unité rootless attend network-online.target pendant
           # 90 s à chaque switch (cf. languagetool.nix).
@@ -97,9 +93,10 @@
 
         containers.profilarr = {
           uid = serviceUid;
-          imagePackage = pullImage "ghcr.io/dictionarry-hub/profilarr"
-            "sha256:352e42dec74ecfd68d13bb198fbc6d9346e3a8c55003026e1814e59319a2176d"
-            "sha256-Bj5eF1RcLfYmfKNN/KDhVt7BKayli5QIy3qecbwuY04=";
+          imagePackage =
+            pullImage "ghcr.io/dictionarry-hub/profilarr"
+              "sha256:352e42dec74ecfd68d13bb198fbc6d9346e3a8c55003026e1814e59319a2176d"
+              "sha256-Bj5eF1RcLfYmfKNN/KDhVt7BKayli5QIy3qecbwuY04=";
 
           quadletConfig.DefaultDependencies = false;
 
@@ -136,6 +133,12 @@
             NoNewPrivileges = true;
             ReadOnly = true;
             Tmpfs = [ "/tmp:exec" ];
+            # Le module podman de NixOS pose default_sysctls = net.ipv4.ping_group_range=0 0
+            # (clé exigée par crun) : avec `keep-id` le gid 0 du conteneur n'est
+            # pas mappé et l'écriture échoue (EINVAL). On écrit le gid que le
+            # conteneur utilise réellement. Guillemets obligatoires : le
+            # générateur coupe la valeur à l'espace sinon.
+            Sysctl = [ ''"net.ipv4.ping_group_range=${toString containerUid} ${toString containerUid}"'' ];
           };
 
           serviceConfig = {
@@ -148,12 +151,5 @@
           };
         };
       };
-
-      # Pas de `restartUnits` sur le secret OIDC : l'activation sops tourne sous
-      # PID 1 et ne peut pas redémarrer une unité du manager rootless. Rotation :
-      #   sudo -u containers XDG_RUNTIME_DIR=/run/user/783 systemctl --user restart profilarr
-      #
-      # L'agent beszel voit déjà cet uid : le socket du manager partagé est bindé
-      # par languagetool.nix (DOCKER_HOST=unix:///run/containers-podman.sock).
     };
 }

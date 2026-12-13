@@ -11,13 +11,15 @@ in
   dotfiles = "${home}/dotfiles";
 
   # Utilisateur système partagé par tous les conteneurs quadlet rootless : un
-  # seul manager systemd (user@783) et un seul socket podman à exposer.
+  # seul manager systemd (user@784) et un seul socket podman à exposer.
   # uid fixe (et non alloué) parce que quadlet-nix en a besoin à l'évaluation
-  # pour choisir le manager, et que les fichiers gardent leur propriétaire au
-  # renommage tant que le numéro ne bouge pas.
+  # pour choisir le manager systemd.
   containers = {
-    user = "containers";
-    uid = 783;
-    gid = 783;
+    user = "podman";
+    uid = 784;
+    # Valeur réellement attribuée par l'allocateur NixOS et figée dans
+    # /var/lib/nixos/gid-map : avec mutableUsers, un changement de gid n'est
+    # jamais réappliqué (seulement signalé), donc la déclarer évite la dérive.
+    gid = 986;
   };
 }

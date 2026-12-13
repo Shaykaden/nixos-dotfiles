@@ -13,9 +13,12 @@
         uid = identity.containers.uid;
         group = identity.containers.user;
         # podman rootless range son stockage (.local/share/containers) ici.
-        home = "/var/lib/quadlet";
+        home = "/var/lib/podman";
         createHome = true;
         linger = true;
+        # Plage subuid/subgid allouée par NixOS (/etc/subuid) : keep-id en dérive
+        # le mapping des gid du conteneur, donc elle doit rester unique pour ce
+        # compte (jamais de plage déclarée en plus).
         autoSubUidGidRange = true;
       };
     };

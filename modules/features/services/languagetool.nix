@@ -49,8 +49,10 @@ in
       # /ngrams (modèles ngram) et /fasttext (modèle d'identification de langue)
       # sont téléchargés au premier démarrage : les deux doivent exister et être
       # inscriptibles par le service, sinon le conteneur sort en erreur (racine
-      # en lecture seule).
+      # en lecture seule). Le parent aussi : en 0700 il rend le compte de service
+      # incapable d'y entrer (et podman échoue sur `statfs`).
       systemd.tmpfiles.rules = [
+        "d ${dataDir} 0750 ${serviceUser} ${serviceUser} -"
         "d ${dataDir}/ngrams 0750 ${serviceUser} ${serviceUser} -"
         "d ${dataDir}/fasttext 0750 ${serviceUser} ${serviceUser} -"
       ];
@@ -125,7 +127,7 @@ in
       # `BindReadOnlyPaths` contourne le 0700 de /run/user/<uid> ; le groupe
       # donne l'accès au socket 0660.
       services.beszel.agent.environment = lib.mkIf config.services.beszel.agent.enable {
-        DOCKER_HOST = "unix:///run/${serviceUser}-podman.sock";
+        DOCKER_HOST = "unix:///run/rootless-podman.sock";
       };
 
       systemd.services.beszel-agent = lib.mkIf config.services.beszel.agent.enable {
@@ -134,7 +136,7 @@ in
         serviceConfig = {
           SupplementaryGroups = [ serviceUser ];
           BindReadOnlyPaths = [
-            "/run/user/${toString serviceUid}/podman/podman.sock:/run/${serviceUser}-podman.sock"
+            "/run/user/${toString serviceUid}/podman/podman.sock:/run/rootless-podman.sock"
           ];
         };
       };
