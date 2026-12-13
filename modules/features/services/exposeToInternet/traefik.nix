@@ -190,6 +190,22 @@
             { url = "http://127.0.0.1:8989"; }
           ];
 
+          # Prowlarr : pas d'OIDC natif, donc forward-auth tinyauth.
+          routers.prowlarr = {
+            rule = "Host(`prowlarr.${identity.domain}`)";
+            entryPoints = [ "https" ];
+            service = "prowlarr";
+            middlewares = [
+              "lan-only"
+              "tinyauth"
+            ];
+            tls.certResolver = "porkbun";
+          };
+
+          services.prowlarr.loadBalancer.servers = [
+            { url = "http://127.0.0.1:9696"; }
+          ];
+
           middlewares.languagetool-strip.stripPrefix.prefixes = [ "/__LT_TOKEN__" ];
 
           # Bouncer L7 : décisions de la LAPI + requête poussée à l'AppSec

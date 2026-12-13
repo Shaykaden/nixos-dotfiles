@@ -16,7 +16,7 @@
           AUTH_SECURECOOKIE = true;
 
           # utilisateurs dans un secret sops : user:bcrypt[:totp]
-          AUTH_USERSFILE = config.sops.secrets."tinyauth-users".path;
+          AUTH_USERSFILE = config.sops.secrets."tinyauth/users".path;
           AUTH_USERATTRIBUTES_BOSHI_EMAIL = identity.email;
           AUTH_USERATTRIBUTES_BOSHI_NAME = "boshi";
 
@@ -26,31 +26,29 @@
 
           OIDC_CLIENTS_RADARR_NAME = "Radarr";
           OIDC_CLIENTS_RADARR_CLIENTID = "radarr";
-          OIDC_CLIENTS_RADARR_CLIENTSECRETFILE = config.sops.secrets."arrs-oidc-secret".path;
+          OIDC_CLIENTS_RADARR_CLIENTSECRETFILE = config.sops.secrets."tinyauth/arrs-oidc-secret".path;
           OIDC_CLIENTS_RADARR_TRUSTEDREDIRECTURIS = "https://radarr.${identity.domain}/signin-oidc";
 
           OIDC_CLIENTS_SONARR_NAME = "Sonarr";
           OIDC_CLIENTS_SONARR_CLIENTID = "sonarr";
-          OIDC_CLIENTS_SONARR_CLIENTSECRETFILE = config.sops.secrets."arrs-oidc-secret".path;
+          OIDC_CLIENTS_SONARR_CLIENTSECRETFILE = config.sops.secrets."tinyauth/arrs-oidc-secret".path;
           OIDC_CLIENTS_SONARR_TRUSTEDREDIRECTURIS = "https://sonarr.${identity.domain}/signin-oidc";
         };
       };
 
       # tinyauth lit ces fichiers lui-même (pas systemd) : le user du service doit y accéder.
-      sops.secrets."tinyauth-users" = {
+      sops.secrets."tinyauth/users" = {
         owner = config.services.tinyauth.user;
         mode = "0400";
         restartUnits = [ "tinyauth.service" ];
       };
 
-      sops.secrets."arrs-oidc-secret" = {
+      # pas de radarr-config/sonarr-config ici : sops-nix les redémarrerait pendant
+      # l'activation, quand les arrs sont déjà arrêtés -> attente API -> status 4
+      sops.secrets."tinyauth/arrs-oidc-secret" = {
         owner = config.services.tinyauth.user;
         mode = "0400";
-        restartUnits = [
-          "tinyauth.service"
-          "radarr-config.service"
-          "sonarr-config.service"
-        ];
+        restartUnits = [ "tinyauth.service" ];
       };
     };
 }
