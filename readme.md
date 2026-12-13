@@ -41,9 +41,14 @@ maintenir. Home-manager est branché comme module NixOS. Un seul hôte : `phos` 
 nh os -q switch . -H phos
 ```
 
+## Tags des indexers Prowlarr
+
+- Taguer les indexers à la main dans Sonarr et Radarr (_Settings → Indexers_, entrées suffixées
+  `(Prowlarr)` → _Tags_) : Prowlarr ne recopie jamais ses tags vers les *arr.
+
 ## Ajouter une machine à Beszel
 
-Le hub tourne sur `phos`, en LAN only : <https://beszel.boshi.moe>. Dans l'UI, *Add System* →
+Le hub tourne sur `phos`, en LAN only : <https://beszel.boshi.moe>. Dans l'UI, _Add System_ →
 Host = IP de la machine visée, port `45876` → copier la KEY.
 
 Sur une autre machine NixOS, l'agent seul suffit. La KEY est la clé publique du hub, elle peut
@@ -66,5 +71,5 @@ surveillée. `openFirewall` n'ouvre que 45876, le module lisant `environment.POR
 non `LISTEN` — un autre port demande d'ouvrir le pare-feu à la main.
 
 Machine hors du LAN, sans port entrant : mode WebSocket, `HUB_URL` + `TOKEN` côté agent (token
-universel dans *Settings → Tokens*) et `DISABLE_SSH = true` côté hub. Une machine non-NixOS prend
+universel dans _Settings → Tokens_) et `DISABLE_SSH = true` côté hub. Une machine non-NixOS prend
 l'installateur amont ou l'image `henrygd/beszel-agent`, avec les mêmes variables.

@@ -80,7 +80,6 @@
           };
 
           indexers = [
-            { name = "Nyaa.si"; }
             {
               name = "C411";
               apiKey._secret = config.sops.secrets."arrs/prowlarr/indexer-token/c411".path;
