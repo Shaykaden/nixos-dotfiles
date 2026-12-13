@@ -26,8 +26,13 @@
 
           OIDC_CLIENTS_RADARR_NAME = "Radarr";
           OIDC_CLIENTS_RADARR_CLIENTID = "radarr";
-          OIDC_CLIENTS_RADARR_CLIENTSECRETFILE = config.sops.secrets."radarr-oidc-secret".path;
+          OIDC_CLIENTS_RADARR_CLIENTSECRETFILE = config.sops.secrets."arrs-oidc-secret".path;
           OIDC_CLIENTS_RADARR_TRUSTEDREDIRECTURIS = "https://radarr.${identity.domain}/signin-oidc";
+
+          OIDC_CLIENTS_SONARR_NAME = "Sonarr";
+          OIDC_CLIENTS_SONARR_CLIENTID = "sonarr";
+          OIDC_CLIENTS_SONARR_CLIENTSECRETFILE = config.sops.secrets."arrs-oidc-secret".path;
+          OIDC_CLIENTS_SONARR_TRUSTEDREDIRECTURIS = "https://sonarr.${identity.domain}/signin-oidc";
         };
       };
 
@@ -38,12 +43,13 @@
         restartUnits = [ "tinyauth.service" ];
       };
 
-      sops.secrets."radarr-oidc-secret" = {
+      sops.secrets."arrs-oidc-secret" = {
         owner = config.services.tinyauth.user;
         mode = "0400";
         restartUnits = [
           "tinyauth.service"
           "radarr-config.service"
+          "sonarr-config.service"
         ];
       };
     };

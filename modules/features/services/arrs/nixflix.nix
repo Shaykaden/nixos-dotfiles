@@ -26,7 +26,30 @@
             oidc = {
               authority = "https://tinyauth.${identity.domain}";
               clientId = "radarr";
-              clientSecret._secret = config.sops.secrets."radarr-oidc-secret".path;
+              clientSecret._secret = config.sops.secrets."arrs-oidc-secret".path;
+              userIdentifier = identity.email;
+            };
+          };
+        };
+      };
+
+      sonarr = {
+        enable = true;
+        config = {
+          apiKey._secret = config.sops.secrets."sonarr-apikey".path;
+          hostConfig = {
+            applicationUrl = "https://sonarr.${identity.domain}";
+            authenticationMethod = "oidc";
+            authenticationRequired = "enabled";
+            username = null;
+            password = null;
+            trustedNetworks = "127.0.0.1/32";
+
+            oidc = {
+              authority = "https://tinyauth.${identity.domain}";
+              clientId = "sonarr";
+              # même secret que Radarr : un client tinyauth par arr, une seule valeur
+              clientSecret._secret = config.sops.secrets."arrs-oidc-secret".path;
               userIdentifier = identity.email;
             };
           };
@@ -35,6 +58,7 @@
     };
 
     sops.secrets."radarr-apikey" = { };
-    sops.secrets."radarr-oidc-secret" = { };
+    sops.secrets."sonarr-apikey" = { };
+    sops.secrets."arrs-oidc-secret" = { };
   };
 }

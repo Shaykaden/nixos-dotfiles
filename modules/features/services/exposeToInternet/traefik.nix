@@ -178,6 +178,18 @@
             { url = "http://127.0.0.1:7878"; }
           ];
 
+          routers.sonarr = {
+            rule = "Host(`sonarr.${identity.domain}`)";
+            entryPoints = [ "https" ];
+            service = "sonarr";
+            middlewares = [ "lan-only" ];
+            tls.certResolver = "porkbun";
+          };
+
+          services.sonarr.loadBalancer.servers = [
+            { url = "http://127.0.0.1:8989"; }
+          ];
+
           middlewares.languagetool-strip.stripPrefix.prefixes = [ "/__LT_TOKEN__" ];
 
           # Bouncer L7 : décisions de la LAPI + requête poussée à l'AppSec
