@@ -156,19 +156,7 @@
             { url = "http://127.0.0.1:8090"; }
           ];
 
-          # SSO : Pocket ID (IdP) et Tinyauth (forward-auth pour les apps sans OIDC).
-          routers."pocket-id" = {
-            rule = "Host(`pocketid.${domain}`)";
-            entryPoints = [ "https" ];
-            service = "pocket-id";
-            middlewares = [ "lan-only" ];
-            tls.certResolver = "porkbun";
-          };
-
-          services."pocket-id".loadBalancer.servers = [
-            { url = "http://127.0.0.1:1411"; }
-          ];
-
+          # SSO : Tinyauth (IdP OIDC des arrs + portail éventuel).
           routers.tinyauth = {
             rule = "Host(`tinyauth.${domain}`)";
             entryPoints = [ "https" ];
@@ -181,7 +169,7 @@
             { url = "http://127.0.0.1:3000"; }
           ];
 
-          # Radarr : login OIDC natif (Pocket ID), donc pas de forward-auth.
+          # Radarr : login OIDC natif sur Tinyauth, donc pas de forward-auth.
           routers.radarr = {
             rule = "Host(`radarr.${domain}`)";
             entryPoints = [ "https" ];
