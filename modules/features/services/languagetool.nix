@@ -37,7 +37,6 @@ in
     {
       config,
       identity,
-      lib,
       pkgs,
       ...
     }:
@@ -119,25 +118,6 @@ in
             # java : largement au-delà des 90 s par défaut de systemd.
             TimeoutStartSec = "1800s";
           };
-        };
-      };
-
-      # Socket podman de l'utilisateur partagé, pour l'agent beszel de l'hôte :
-      # il énumère tous les quadlets de cet uid, pas seulement languagetool.
-      # `BindReadOnlyPaths` contourne le 0700 de /run/user/<uid> ; le groupe
-      # donne l'accès au socket 0660.
-      services.beszel.agent.environment = lib.mkIf config.services.beszel.agent.enable {
-        DOCKER_HOST = "unix:///run/rootless-podman.sock";
-      };
-
-      systemd.services.beszel-agent = lib.mkIf config.services.beszel.agent.enable {
-        wants = [ "user@${toString serviceUid}.service" ];
-        after = [ "user@${toString serviceUid}.service" ];
-        serviceConfig = {
-          SupplementaryGroups = [ serviceUser ];
-          BindReadOnlyPaths = [
-            "/run/user/${toString serviceUid}/podman/podman.sock:/run/rootless-podman.sock"
-          ];
         };
       };
     };
