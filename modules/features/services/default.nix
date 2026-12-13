@@ -6,7 +6,7 @@
       self.nixosModules.languagetool
       self.nixosModules.traefik
       self.nixosModules.tinyauth
-      #self.nixosModules.nixflix
+      self.nixosModules.nixflix
       self.nixosModules.crowdsec
     ];
   };

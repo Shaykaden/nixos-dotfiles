@@ -1,5 +1,5 @@
 { inputs, ... }: {
-  flake.nixosModules.nixflix = { config, ... }: {
+  flake.nixosModules.nixflix = { config, identity, ... }: {
     imports = [ inputs.nixflix.nixosModules.default ];
 
     nixflix = {
@@ -15,7 +15,7 @@
         config = {
           apiKey._secret = config.sops.secrets."radarr-apikey".path;
           hostConfig = {
-            applicationUrl = "https://radarr.boshi.moe";
+            applicationUrl = "https://radarr.${identity.domain}";
             authenticationMethod = "oidc";
             authenticationRequired = "enabled";
             username = null;
@@ -24,10 +24,10 @@
             trustedNetworks = "127.0.0.1/32";
 
             oidc = {
-              authority = "https://tinyauth.boshi.moe";
+              authority = "https://tinyauth.${identity.domain}";
               clientId = "radarr";
               clientSecret._secret = config.sops.secrets."radarr-oidc-secret".path;
-              userIdentifier = "phos@boshi.moe";
+              userIdentifier = identity.email;
             };
           };
         };

@@ -5,6 +5,8 @@
 }:
 {
   flake.nixosConfigurations.phos = inputs.nixpkgs.lib.nixosSystem {
+    specialArgs.identity = import ../../../identity.nix;
+
     modules = [
       self.nixosModules.phosConfiguration
       inputs.chaotic.nixosModules.default
