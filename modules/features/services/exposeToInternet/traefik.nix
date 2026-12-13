@@ -6,16 +6,20 @@
 # la config dynamique est rendue à l'exécution (cf. `templates.traefik-dynamic`
 # plus bas) : le fichier du store ne contient que le placeholder.
 #
-# Deux façons d'exposer un service, au choix sur chaque router :
+# Chaque service exposé se décrit dans `exposed` (sous-domaine, middlewares,
+# upstream) : le routeur (règle `Host()`, entryPoint, certResolver) et le
+# loadBalancer sont générés à partir de cette table.
+#
+# Deux façons d'exposer un service, au choix dans `exposed` :
 #   - sans `middlewares` : joignable depuis Internet (la route arrive par le
 #     forward 443 de la box, rien ne filtre) ;
 #   - avec `middlewares = [ "lan-only" ]` : joignable depuis le réseau local
 #     seulement, un client extérieur reçoit un 403.
 #
-# La distinction se joue dans Traefik et pas dans le DNS : `*.boshi.moe` est un
-# wildcard vers l'IP publique, les deux résolvent pareil. Depuis la LAN, le
-# hairpin NAT de la Livebox ramène sur la machine en gardant la source
-# (192.168.1.0/24), donc `lan-only` laisse passer. Le certificat est émis
+# La distinction se joue dans Traefik et pas dans le DNS : chaque sous-domaine
+# a son propre CNAME vers l'IP publique (pas de wildcard `*.boshi.moe`). Depuis
+# la LAN, le hairpin NAT de la Livebox ramène sur la machine en gardant la
+# source (192.168.1.0/24), donc `lan-only` laisse passer. Le certificat est émis
 # pareil dans les deux cas : DNS-01 ne demande rien à joindre.
 #
 # Un entryPoint séparé n'est pas possible sur 443 : le listener est déjà en
@@ -45,6 +49,81 @@
           providers.file.filename = "/run/traefik-dynamic/config.yaml";
         }
       );
+
+      # Une entrée par service exposé : middlewares, upstream, et sous-domaine
+      # seulement s'il diffère du nom de l'entrée. Le routeur (règle `Host()`,
+      # entryPoint, certResolver, service) et le loadBalancer en sont déduits ;
+      # `rule` ne sert qu'aux cas particuliers (LanguageTool).
+      exposed = {
+        # LanguageTool n'a aucune authentification : le token du premier segment
+        # de chemin est retiré AVANT `crowdsec`, pour que l'AppSec voie /v2/...
+        # et applique son `exclude-api` (cf. en-tête du fichier).
+        languagetool = {
+          middlewares = [
+            "languagetool-strip"
+            "crowdsec"
+          ];
+          rule = "Host(`languagetool.${identity.domain}`) && (PathPrefix(`/__LT_TOKEN__`) || PathPrefix(`/crowdsec-internal`))";
+          upstream = "http://127.0.0.1:${toString config.services.languagetool.port}";
+        };
+
+        beszel = {
+          middlewares = [ "lan-only" ];
+          upstream = "http://${config.services.beszel.hub.host}:${toString config.services.beszel.hub.port}";
+        };
+
+        tinyauth = {
+          middlewares = [ "lan-only" ];
+          upstream = "http://${config.services.tinyauth.settings.SERVER_ADDRESS}:${toString config.services.tinyauth.settings.SERVER_PORT}";
+        };
+
+        # OIDC natif sur Tinyauth, donc pas de forward-auth.
+        radarr = {
+          middlewares = [ "lan-only" ];
+          upstream = "http://${config.nixflix.radarr.connectionAddress}:${toString config.nixflix.radarr.config.hostConfig.port}";
+        };
+
+        sonarr = {
+          middlewares = [ "lan-only" ];
+          upstream = "http://${config.nixflix.sonarr.connectionAddress}:${toString config.nixflix.sonarr.config.hostConfig.port}";
+        };
+
+        profilarr = {
+          middlewares = [ "lan-only" ];
+          upstream = "http://127.0.0.1:${toString config.services.profilarr.port}";
+        };
+
+        prowlarr = {
+          middlewares = [
+            "lan-only"
+            "tinyauth"
+          ];
+          upstream = "http://${config.nixflix.prowlarr.connectionAddress}:${toString config.nixflix.prowlarr.config.hostConfig.port}";
+        };
+
+        qbittorrent = {
+          subdomain = "qbit";
+          middlewares = [
+            "lan-only"
+            "tinyauth"
+          ];
+          upstream = "http://${config.nixflix.torrentClients.qbittorrent.connectionAddress}:${toString config.nixflix.torrentClients.qbittorrent.webuiPort}";
+        };
+
+        qui = {
+          middlewares = [ "lan-only" ];
+          upstream = "http://${config.services.qui.settings.host}:${toString config.services.qui.settings.port}";
+        };
+      };
+
+      mkRouter = name: entry: {
+        rule = entry.rule or "Host(`${entry.subdomain or name}.${identity.domain}`)";
+        entryPoints = [ "https" ];
+        service = name;
+        inherit (entry) middlewares;
+        tls.certResolver = "porkbun";
+      };
+
     in
     {
       services.traefik = {
@@ -114,156 +193,11 @@
         };
 
         dynamicConfigOptions.http = {
-          # Public : reçoit le challenge bot (AppSec) mais rien d'autre n'est
-          # filtré. Règle par `Host` donc `/crowdsec-internal` est couvert, ce
-          # qui est obligatoire pour que le challenge puisse être résolu.
-          #
-          # Le token occupe le premier segment du chemin (l'add-on navigateur ne
-          # sait pas envoyer d'en-tête `Authorization`) : sans lui, le routeur
-          # ne matche pas et Traefik renvoie son 404. `languagetool-strip` le
-          # retire AVANT `crowdsec` pour que l'AppSec voie `/v2/...` et applique
-          # son `exclude-api` (sinon le challenge tombe sur les appels de l'API).
-          routers.languagetool = {
-            rule = "Host(`languagetool.${identity.domain}`) && (PathPrefix(`/__LT_TOKEN__`) || PathPrefix(`/crowdsec-internal`))";
-            entryPoints = [ "https" ];
-            service = "languagetool";
-            middlewares = [
-              "languagetool-strip"
-              "crowdsec"
-            ];
-            # Demande le certificat à ce resolver : c'est lui qui pilote l'ACME.
-            tls.certResolver = "porkbun";
-          };
-
-          services.languagetool.loadBalancer.servers = [
-            { url = "http://127.0.0.1:${toString config.services.languagetool.port}"; }
-          ];
-
-          # LAN uniquement : le hub n'écoute qu'en loopback derrière Traefik.
-          routers.beszel = {
-            rule = "Host(`beszel.${identity.domain}`)";
-            entryPoints = [ "https" ];
-            service = "beszel";
-            middlewares = [ "lan-only" ];
-            tls.certResolver = "porkbun";
-          };
-
-          services.beszel.loadBalancer.servers = [
-            { url = "http://${config.services.beszel.hub.host}:${toString config.services.beszel.hub.port}"; }
-          ];
-
-          # SSO : Tinyauth (IdP OIDC des arrs + portail éventuel).
-          routers.tinyauth = {
-            rule = "Host(`tinyauth.${identity.domain}`)";
-            entryPoints = [ "https" ];
-            service = "tinyauth";
-            middlewares = [ "lan-only" ];
-            tls.certResolver = "porkbun";
-          };
-
-          services.tinyauth.loadBalancer.servers = [
-            {
-              url = "http://${config.services.tinyauth.settings.SERVER_ADDRESS}:${toString config.services.tinyauth.settings.SERVER_PORT}";
-            }
-          ];
-
-          # Radarr : login OIDC natif sur Tinyauth, donc pas de forward-auth.
-          routers.radarr = {
-            rule = "Host(`radarr.${identity.domain}`)";
-            entryPoints = [ "https" ];
-            service = "radarr";
-            middlewares = [ "lan-only" ];
-            tls.certResolver = "porkbun";
-          };
-
-          services.radarr.loadBalancer.servers = [
-            {
-              url = "http://${config.nixflix.radarr.connectionAddress}:${toString config.nixflix.radarr.config.hostConfig.port}";
-            }
-          ];
-
-          routers.sonarr = {
-            rule = "Host(`sonarr.${identity.domain}`)";
-            entryPoints = [ "https" ];
-            service = "sonarr";
-            middlewares = [ "lan-only" ];
-            tls.certResolver = "porkbun";
-          };
-
-          services.sonarr.loadBalancer.servers = [
-            {
-              url = "http://${config.nixflix.sonarr.connectionAddress}:${toString config.nixflix.sonarr.config.hostConfig.port}";
-            }
-          ];
-
-          # Profilarr : login OIDC natif sur Tinyauth, donc pas de forward-auth.
-          # La progression des jobs arrive en SSE sur /jobs/events : ne pas lui
-          # ajouter de middleware de buffering.
-          routers.profilarr = {
-            rule = "Host(`profilarr.${identity.domain}`)";
-            entryPoints = [ "https" ];
-            service = "profilarr";
-            middlewares = [ "lan-only" ];
-            tls.certResolver = "porkbun";
-          };
-
-          services.profilarr.loadBalancer.servers = [
-            { url = "http://127.0.0.1:${toString config.services.profilarr.port}"; }
-          ];
-
-          # Prowlarr : pas d'OIDC natif, donc forward-auth tinyauth.
-          routers.prowlarr = {
-            rule = "Host(`prowlarr.${identity.domain}`)";
-            entryPoints = [ "https" ];
-            service = "prowlarr";
-            middlewares = [
-              "lan-only"
-              "tinyauth"
-            ];
-            tls.certResolver = "porkbun";
-          };
-
-          services.prowlarr.loadBalancer.servers = [
-            {
-              url = "http://${config.nixflix.prowlarr.connectionAddress}:${toString config.nixflix.prowlarr.config.hostConfig.port}";
-            }
-          ];
-
-          # qBittorrent : pas d'OIDC natif, donc forward-auth tinyauth ; la
-          # WebUI authentifie déjà toute connexion venue de la loopback, d'où
-          # un seul login. Backend = adresse du namespace WireGuard
-          # (192.168.15.1) quand le confinement est actif.
-          routers.qbittorrent = {
-            rule = "Host(`qbit.${identity.domain}`)";
-            entryPoints = [ "https" ];
-            service = "qbittorrent";
-            middlewares = [
-              "lan-only"
-              "tinyauth"
-            ];
-            tls.certResolver = "porkbun";
-          };
-
-          services.qbittorrent.loadBalancer.servers = [
-            {
-              url = "http://${config.nixflix.torrentClients.qbittorrent.connectionAddress}:${toString config.nixflix.torrentClients.qbittorrent.webuiPort}";
-            }
-          ];
-
-          # qui : OIDC natif sur Tinyauth, donc pas de forward-auth.
-          routers.qui = {
-            rule = "Host(`qui.${identity.domain}`)";
-            entryPoints = [ "https" ];
-            service = "qui";
-            middlewares = [ "lan-only" ];
-            tls.certResolver = "porkbun";
-          };
-
-          services.qui.loadBalancer.servers = [
-            {
-              url = "http://${config.services.qui.settings.host}:${toString config.services.qui.settings.port}";
-            }
-          ];
+          # Routeurs et loadBalancers générés depuis `exposed` (ci-dessus).
+          routers = lib.mapAttrs mkRouter exposed;
+          services = lib.mapAttrs (_: entry: {
+            loadBalancer.servers = [ { url = entry.upstream; } ];
+          }) exposed;
 
           middlewares.languagetool-strip.stripPrefix.prefixes = [ "/__LT_TOKEN__" ];
 
@@ -278,8 +212,8 @@
             crowdsecAppsecHost = "127.0.0.1:7422";
           };
 
-          # À poser sur les routers des apps sans OIDC (Prowlarr, Lidarr, ...) :
-          # middlewares = [ "lan-only" "tinyauth" ];
+          # À poser dans `exposed` sur les services sans OIDC (Prowlarr,
+          # qBittorrent, ...) : middlewares = [ "lan-only" "tinyauth" ];
           middlewares.tinyauth.forwardAuth.address = "http://127.0.0.1:3000/api/auth/traefik";
 
           middlewares."lan-only".ipAllowList.sourceRange = [
