@@ -221,6 +221,27 @@
             { url = "http://127.0.0.1:9696"; }
           ];
 
+          # qBittorrent : pas d'OIDC natif, donc forward-auth tinyauth ; la
+          # WebUI authentifie déjà toute connexion venue de la loopback, d'où
+          # un seul login. Backend = adresse du namespace WireGuard
+          # (192.168.15.1) quand le confinement est actif.
+          routers.qbittorrent = {
+            rule = "Host(`qbittorrent.${identity.domain}`)";
+            entryPoints = [ "https" ];
+            service = "qbittorrent";
+            middlewares = [
+              "lan-only"
+              "tinyauth"
+            ];
+            tls.certResolver = "porkbun";
+          };
+
+          services.qbittorrent.loadBalancer.servers = [
+            {
+              url = "http://${config.nixflix.torrentClients.qbittorrent.connectionAddress}:${toString config.nixflix.torrentClients.qbittorrent.webuiPort}";
+            }
+          ];
+
           middlewares.languagetool-strip.stripPrefix.prefixes = [ "/__LT_TOKEN__" ];
 
           # Bouncer L7 : décisions de la LAPI + requête poussée à l'AppSec

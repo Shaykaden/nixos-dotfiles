@@ -91,12 +91,49 @@
           ];
         };
       };
+
+      # WireGuard : qBittorrent sort par le tunnel, l'hôte et les arrs restent
+      # sur le réseau normal.
+      vpn = {
+        enable = true;
+        wgConfFile = config.sops.secrets."vpn/wg-conf".path;
+      };
+
+      torrentClients.qbittorrent = {
+        enable = true;
+        # le défaut vaut `downloadsDir` global + /torrent (…/torrent/torrent)
+        downloadsDir = toString config.nixflix.downloadsDir;
+
+        serverConfig = {
+          LegalNotice.Accepted = true;
+
+          # le port d'écoute vient de NAT-PMP : réannoncer quand il change
+          BitTorrent.Session.ReannounceWhenAddressChanged = true;
+
+          # Auth déléguée à Traefik (tinyauth) : plus de second login.
+          Preferences.WebUI = {
+            LocalHostAuth = false;
+            # sous confinement, Traefik et les arrs arrivent par le pont
+            # WireGuard : bypass pour ce seul réseau
+            AuthSubnetWhitelistEnabled = true;
+            AuthSubnetWhitelist = "192.168.15.0/24";
+            Locale = "fr";
+          };
+        };
+      };
+
+      # host, port, catégories et mappings sont dérivés de
+      # `torrentClients.qbittorrent` ; si la WebUI reçoit un mot de passe, il
+      # faudra le fournir ici en `_secret`
+      downloadarr.qbittorrent.enable = true;
     };
 
     sops.secrets."arrs/radarr/apikey" = { };
     sops.secrets."arrs/sonarr/apikey" = { };
     sops.secrets."arrs/prowlarr/apikey" = { };
     sops.secrets."tinyauth/arrs-oidc-secret" = { };
+    # wg-quick.conf du fournisseur, lu au démarrage par l'unité du namespace
+    sops.secrets."vpn/wg-conf" = { };
 
     # un token tourné est poussé au switch suivant (ou `systemctl restart
     # prowlarr-indexers`) : pas de restartUnits, l'activation arrête prowlarr
