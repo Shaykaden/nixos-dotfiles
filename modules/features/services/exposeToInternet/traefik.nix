@@ -242,6 +242,19 @@
             }
           ];
 
+          # qui : OIDC natif sur Tinyauth, donc pas de forward-auth.
+          routers.qui = {
+            rule = "Host(`qui.${identity.domain}`)";
+            entryPoints = [ "https" ];
+            service = "qui";
+            middlewares = [ "lan-only" ];
+            tls.certResolver = "porkbun";
+          };
+
+          services.qui.loadBalancer.servers = [
+            { url = "http://127.0.0.1:${toString config.services.qui.settings.port}"; }
+          ];
+
           middlewares.languagetool-strip.stripPrefix.prefixes = [ "/__LT_TOKEN__" ];
 
           # Bouncer L7 : décisions de la LAPI + requête poussée à l'AppSec

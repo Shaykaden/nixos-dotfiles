@@ -9,6 +9,7 @@
       self.nixosModules.traefik
       self.nixosModules.tinyauth
       self.nixosModules.nixflix
+      self.nixosModules.qui
       self.nixosModules.qbittorrent-protonvpn-dynamic-port
       self.nixosModules.crowdsec
     ];

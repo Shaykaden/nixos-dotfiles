@@ -38,6 +38,11 @@
           OIDC_CLIENTS_PROFILARR_CLIENTID = "profilarr";
           OIDC_CLIENTS_PROFILARR_CLIENTSECRETFILE = config.sops.secrets."tinyauth/arrs-oidc-secret".path;
           OIDC_CLIENTS_PROFILARR_TRUSTEDREDIRECTURIS = "https://profilarr.${identity.domain}/auth/oidc/callback";
+
+          OIDC_CLIENTS_QUI_NAME = "qui";
+          OIDC_CLIENTS_QUI_CLIENTID = "qui";
+          OIDC_CLIENTS_QUI_CLIENTSECRETFILE = config.sops.secrets."tinyauth/arrs-oidc-secret".path;
+          OIDC_CLIENTS_QUI_TRUSTEDREDIRECTURIS = "https://qui.${identity.domain}/api/auth/oidc/callback";
         };
       };
 
