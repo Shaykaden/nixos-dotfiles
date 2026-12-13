@@ -1,8 +1,8 @@
 { inputs, ... }: {
   flake.nixosModules.hermes =
-    { pkgs, ... }:
+    { pkgs, identity, ... }:
     {
-      users.users.phos.linger = true;
+      users.users.${identity.username}.linger = true;
 
       # binaire visible sur le PATH de l'agent et de l'utilisateur
       environment.systemPackages = [ pkgs.mcp-nixos ];

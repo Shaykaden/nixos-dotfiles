@@ -1,6 +1,6 @@
 {
   flake.nixosModules.tinyauth =
-    { config, ... }:
+    { config, identity, ... }:
     let
       dataDir = config.services.tinyauth.dataDir;
     in
@@ -9,7 +9,7 @@
         enable = true;
 
         settings = {
-          APPURL = "https://tinyauth.boshi.moe";
+          APPURL = "https://tinyauth.${identity.domain}";
           SERVER_ADDRESS = "127.0.0.1";
           SERVER_PORT = 3000;
           AUTH_TRUSTEDPROXIES = "127.0.0.1/32";
@@ -17,8 +17,8 @@
 
           # utilisateurs dans un secret sops : user:bcrypt[:totp]
           AUTH_USERSFILE = config.sops.secrets."tinyauth-users".path;
-          AUTH_USERATTRIBUTES_PHOS_EMAIL = "phos@boshi.moe";
-          AUTH_USERATTRIBUTES_PHOS_NAME = "phos";
+          AUTH_USERATTRIBUTES_BOSHI_EMAIL = identity.email;
+          AUTH_USERATTRIBUTES_BOSHI_NAME = "boshi";
 
           # tinyauth est l'IdP OIDC des arrs (issuer = APPURL)
           OIDC_PRIVATEKEYPATH = "${dataDir}/oidc-private.pem";
@@ -27,7 +27,7 @@
           OIDC_CLIENTS_RADARR_NAME = "Radarr";
           OIDC_CLIENTS_RADARR_CLIENTID = "radarr";
           OIDC_CLIENTS_RADARR_CLIENTSECRETFILE = config.sops.secrets."radarr-oidc-secret".path;
-          OIDC_CLIENTS_RADARR_TRUSTEDREDIRECTURIS = "https://radarr.boshi.moe/signin-oidc";
+          OIDC_CLIENTS_RADARR_TRUSTEDREDIRECTURIS = "https://radarr.${identity.domain}/signin-oidc";
         };
       };
 

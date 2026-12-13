@@ -32,14 +32,10 @@
       config,
       lib,
       pkgs,
+      identity,
       ...
     }:
     let
-      # ── À PERSONNALISER ────────────────────────────────────────────────────
-      domain = "boshi.moe"; # ton domaine Porkbun
-      acmeEmail = "porkbun.phoenix034@passmail.net"; # contact Let's Encrypt
-      # ───────────────────────────────────────────────────────────────────────
-
       # `providers.file.filename` et `directory` sont exclusifs, et le module
       # force `filename` vers son fichier du store : on régénère donc la config
       # statique à l'identique (mêmes options, même writer TOML) en pointant la
@@ -88,7 +84,7 @@
 
           # Émission / renouvellement automatiques, via le lego embarqué.
           certificatesResolvers.porkbun.acme = {
-            email = acmeEmail;
+            email = identity.acmeEmail;
             # Persisté dans dataDir (= /var/lib/traefik), déjà en 0700 traefik.
             storage = "${config.services.traefik.dataDir}/acme.json";
             keyType = "EC256";
@@ -128,7 +124,7 @@
           # retire AVANT `crowdsec` pour que l'AppSec voie `/v2/...` et applique
           # son `exclude-api` (sinon le challenge tombe sur les appels de l'API).
           routers.languagetool = {
-            rule = "Host(`languagetool.${domain}`) && (PathPrefix(`/__LT_TOKEN__`) || PathPrefix(`/crowdsec-internal`))";
+            rule = "Host(`languagetool.${identity.domain}`) && (PathPrefix(`/__LT_TOKEN__`) || PathPrefix(`/crowdsec-internal`))";
             entryPoints = [ "https" ];
             service = "languagetool";
             middlewares = [
@@ -145,7 +141,7 @@
 
           # LAN uniquement : le hub n'écoute qu'en loopback derrière Traefik.
           routers.beszel = {
-            rule = "Host(`beszel.${domain}`)";
+            rule = "Host(`beszel.${identity.domain}`)";
             entryPoints = [ "https" ];
             service = "beszel";
             middlewares = [ "lan-only" ];
@@ -158,7 +154,7 @@
 
           # SSO : Tinyauth (IdP OIDC des arrs + portail éventuel).
           routers.tinyauth = {
-            rule = "Host(`tinyauth.${domain}`)";
+            rule = "Host(`tinyauth.${identity.domain}`)";
             entryPoints = [ "https" ];
             service = "tinyauth";
             middlewares = [ "lan-only" ];
@@ -171,7 +167,7 @@
 
           # Radarr : login OIDC natif sur Tinyauth, donc pas de forward-auth.
           routers.radarr = {
-            rule = "Host(`radarr.${domain}`)";
+            rule = "Host(`radarr.${identity.domain}`)";
             entryPoints = [ "https" ];
             service = "radarr";
             middlewares = [ "lan-only" ];

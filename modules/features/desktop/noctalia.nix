@@ -11,7 +11,7 @@
     };
   };
 
-  flake.nixosModules.noctalia = { pkgs, ... }: {
+  flake.nixosModules.noctalia = { pkgs, identity, ... }: {
     nix.settings = {
       extra-substituters = [ "https://noctalia.cachix.org" ];
       extra-trusted-public-keys = [
@@ -39,7 +39,7 @@
       enable = true;
       extraConfig = ''
         polkit.addRule(function(action, subject) {
-          var allowedUsers = ["phos"];
+          var allowedUsers = ["${identity.username}"];
 
           if (action.id == "org.noctalia.greeter.sync-appearance" &&
               action.lookup("program") == "${pkgs.noctalia-greeter}/bin/noctalia-greeter-apply-appearance" &&

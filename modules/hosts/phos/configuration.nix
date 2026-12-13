@@ -2,7 +2,7 @@
 # Le reste vient du profil workstation (modules/profiles/workstation.nix).
 { self, inputs, ... }: {
   flake.nixosModules.phosConfiguration =
-    { ... }:
+    { identity, ... }:
     {
       imports = [
         inputs.home-manager.nixosModules.home-manager
@@ -14,7 +14,7 @@
       networking.hostName = "nixos";
 
       # Comptes de la machine ; la config home de chacun est branchée juste en dessous.
-      users.users."phos" = {
+      users.users.${identity.username} = {
         isNormalUser = true;
         description = "Phos";
         extraGroups = [
@@ -24,21 +24,22 @@
       };
 
       #==== home-manager configuration
-      home-manager.users.phos = self.homeModules.phosConfiguration;
+      home-manager.extraSpecialArgs = { inherit identity; };
+      home-manager.users.${identity.username} = self.homeModules.phosConfiguration;
 
       system.stateVersion = "26.05"; # release d'installation, ne pas modifier
     };
 
   # replace home.nix
-  flake.homeModules.phosConfiguration = {
+  flake.homeModules.phosConfiguration = { identity, ... }: {
     imports = [
       self.homeModules.workstation
       ./_niri-home.nix # sortie vidéo de cet hôte
     ];
 
     home = {
-      username = "phos";
-      homeDirectory = "/home/phos";
+      username = identity.username;
+      homeDirectory = identity.home;
     };
 
     nixpkgs.config.allowUnfree = true;

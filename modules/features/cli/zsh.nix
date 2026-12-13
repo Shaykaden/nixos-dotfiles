@@ -1,5 +1,5 @@
 {
-  flake.homeModules.zsh = { pkgs, ... }: {
+  flake.homeModules.zsh = { pkgs, identity, ... }: {
     programs.zsh = {
       enable = true;
 
@@ -7,7 +7,7 @@
       enableCompletion = true;
 
       shellAliases = {
-        "update" = "cd /home/phos/dotfiles && tack update";
+        "update" = "cd ${identity.dotfiles} && tack update";
         "rebuild" = "nh os switch";
         "hrebuild" = "nh home switch";
         "nix-run" = "nix run nixpkgs#";

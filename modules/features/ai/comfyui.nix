@@ -1,5 +1,5 @@
 { inputs, ... }: {
-  flake.nixosModules.comfyui = {
+  flake.nixosModules.comfyui = { identity, ... }: {
     imports = [
       inputs.comfyui-nix.nixosModules.default
     ];
@@ -10,9 +10,9 @@
       enableManager = true; # Enable the built-in ComfyUI Manager
       port = 8188;
       listenAddress = "127.0.0.1"; # Use "0.0.0.0" for network access
-      user = "phos";
+      user = identity.username;
       group = "users";
-      dataDir = "/home/phos/nixModules/comfyui-data";
+      dataDir = "${identity.home}/nixModules/comfyui-data";
       openFirewall = false;
       extraArgs = [
         "--disable-xformers"
