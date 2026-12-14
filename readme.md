@@ -41,10 +41,15 @@ maintenir. Home-manager est branché comme module NixOS. Un seul hôte : `phos` 
 nh os -q switch . -H phos
 ```
 
-## Tags des indexers Prowlarr
+## Action manuel pour le nas
 
 - Taguer les indexers à la main dans Sonarr et Radarr (_Settings → Indexers_, entrées suffixées
   `(Prowlarr)` → _Tags_) : Prowlarr ne recopie jamais ses tags vers les *arr.
+- Setup qui
+- Setup plex
+- Setup Jellyfin : se connecter une fois en SSO (`boshi`) pour créer le compte puis lui ajouter les droits; Quick Connect
+  (`https://jellyfin.boshi.moe/sso/OIDC/QuickConnect/tinyauth`) pour les clients TV/mobile.
+- Setup Seerr
 
 ## Ajouter une machine à Beszel
 

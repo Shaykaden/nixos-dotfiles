@@ -88,6 +88,12 @@
           upstream = "http://${config.nixflix.sonarr.connectionAddress}:${toString config.nixflix.sonarr.config.hostConfig.port}";
         };
 
+        # SSO natif via le plugin Jellyfin, donc pas de forward-auth
+        jellyfin = {
+          middlewares = [ "lan-only" ];
+          upstream = "http://${config.nixflix.jellyfin.connectionAddress}:${toString config.nixflix.jellyfin.network.internalHttpPort}";
+        };
+
         # auth plex.tv, donc pas de forward-auth
         plex = {
           middlewares = [ "lan-only" ];
