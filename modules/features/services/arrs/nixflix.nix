@@ -159,6 +159,8 @@
               ];
             };
           };
+
+          plugins."Intro Skipper".enable = true;
         };
 
         # Pas d'OIDC natif sur Prowlarr : auth déléguée au proxy (tinyauth en forward-auth).
