@@ -28,6 +28,8 @@
           "crowdsecurity/appsec-generic-rules"
           # bot detection : le challenge PoW/empreinte + ses seuils et exclusions
           "crowdsecurity/appsec-bot-challenge"
+          # parser + scénarios brute-force / user-enum des logs Jellyfin
+          "LePresidente/jellyfin"
         ];
         # jamais bannir le RFC1918 / loopback (NAT hairpin du modem)
         hub.parsers = [ "crowdsecurity/whitelists" ];
@@ -43,6 +45,11 @@
             {
               filenames = [ "/var/log/traefik/access.log" ];
               labels.type = "traefik";
+            }
+            # échecs d'auth Jellyfin (logDir de nixflix sous stateDir = /var/lib)
+            {
+              filenames = [ "/var/lib/jellyfin/log/log_*.log" ];
+              labels.type = "jellyfin";
             }
             # le module remplace la liste par défaut (sshd) : on le remet
             {
@@ -65,8 +72,14 @@
           ];
         };
 
-        readOnlyPaths = [ "/var/log/traefik" ];
-        extraGroups = [ "traefik" ];
+        readOnlyPaths = [
+          "/var/log/traefik"
+          "/var/lib/jellyfin/log"
+        ];
+        extraGroups = [
+          "traefik"
+          "media"
+        ];
       };
 
       services.crowdsec-firewall-bouncer.enable = true;
