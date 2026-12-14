@@ -126,6 +126,12 @@
           middlewares = [ "lan-only" ];
           upstream = "http://${config.services.qui.settings.host}:${toString config.services.qui.settings.port}";
         };
+
+        # OIDC natif sur Tinyauth, donc pas de forward-auth.
+        tracearr = {
+          middlewares = [ "lan-only" ];
+          upstream = "http://127.0.0.1:${toString config.services.tracearr.port}";
+        };
       };
 
       mkRouter = name: entry: {

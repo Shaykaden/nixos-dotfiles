@@ -48,6 +48,11 @@
           OIDC_CLIENTS_QUI_CLIENTID = "qui";
           OIDC_CLIENTS_QUI_CLIENTSECRETFILE = config.sops.secrets."tinyauth/arrs-oidc-secret".path;
           OIDC_CLIENTS_QUI_TRUSTEDREDIRECTURIS = "https://qui.${identity.domain}/api/auth/oidc/callback";
+
+          OIDC_CLIENTS_TRACEARR_NAME = "Tracearr";
+          OIDC_CLIENTS_TRACEARR_CLIENTID = "tracearr";
+          OIDC_CLIENTS_TRACEARR_CLIENTSECRETFILE = config.sops.secrets."tinyauth/arrs-oidc-secret".path;
+          OIDC_CLIENTS_TRACEARR_TRUSTEDREDIRECTURIS = "https://tracearr.${identity.domain}/api/v1/auth/oauth2/callback/oidc";
         };
       };
 
