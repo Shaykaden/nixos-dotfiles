@@ -88,6 +88,12 @@
           upstream = "http://${config.nixflix.sonarr.connectionAddress}:${toString config.nixflix.sonarr.config.hostConfig.port}";
         };
 
+        # auth plex.tv, donc pas de forward-auth
+        plex = {
+          middlewares = [ "lan-only" ];
+          upstream = "http://127.0.0.1:32400";
+        };
+
         profilarr = {
           middlewares = [ "lan-only" ];
           upstream = "http://127.0.0.1:${toString config.services.profilarr.port}";
