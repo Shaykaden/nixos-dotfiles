@@ -55,9 +55,18 @@ nh os -q switch . -H phos
 ## À faire pour le NAS (kongou)
 
 ### Mise en place
-- [ ] Générer `modules/hosts/kongou/hardware-configuration.nix` sur la machine (`nixos-generate-config --show-hardware-config`)
+
+- nix --extra-experimental-features "nix-command flakes" <cmd>
+- [ ] Générer `modules/hosts/kongou/hardware-configuration.nix` sur la machine, depuis l'ISO où le dépôt est monté sur `/etc/dotfiles` :
+
+      ```sh
+      cd /etc/dotfiles/modules/hosts/kongou
+      nixos-generate-config --show-hardware-config > hardware-configuration.nix
+      ```
+
       avec l'export `flake.nixosModules.kongouHardware = …` — sans lui, `nixosConfigurations.kongou` ne s'évalue pas
       (`attribute 'kongouHardware' missing`).
+
 - [ ] Compléter `modules/hosts/kongou/_hardware.nix` (pilotes, kernel, swap) — vide pour l'instant.
 - [ ] Vérifier `modules/hosts/kongou/_identity.nix` : `email` (identifiant OIDC), `lan.allowList`
       (subnet de la box du NAS, IPv6), `containers` (uid/gid) et `acmeEmail` si le compte ACME change.
@@ -65,6 +74,7 @@ nh os -q switch . -H phos
 - [ ] Installer le système : `nh os switch . -H kongou` (depuis la machine, ou `nixos-install`).
 
 ### Après démarrage
+
 - [ ] Enrôler le NAS en tant que nœud Headscale (voir la section « Tailscale (Headscale) » :
       utilisateur `kongou`, preauth key, `tailscale up`, `tailscale ip -4` doit donner `100.64.0.1`).
 - [ ] Taguer les indexers à la main dans Sonarr et Radarr (_Settings → Indexers_, entrées suffixées
@@ -95,7 +105,7 @@ sudo tailscale up --login-server=https://headscale.boshi.moe --auth-key <clé>
 tailscale ip -4                                  # 100.64.0.1 attendu (cf. tailnetIp dans headscale.nix)
 ```
 
-Téléphone : app Tailscale → *Use an alternate server* → `https://headscale.boshi.moe`. La page
+Téléphone : app Tailscale → _Use an alternate server_ → `https://headscale.boshi.moe`. La page
 affichée donne un `auth-id` à valider ici : `sudo headscale auth register --auth-id <id> --user phos`.
 DNS Tailscale activé, **aucun exit node**.
 
