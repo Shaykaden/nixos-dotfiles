@@ -53,6 +53,25 @@ nh os -q switch . -H phos
 - Setup Seerr
 - Setup Tracearr
 
+## Tailscale (Headscale)
+
+Contrôle `https://headscale.boshi.moe`, UI `https://headplane.boshi.moe` (LAN ou tailnet seulement).
+Côté box : forward TCP 443 (déjà là) + **UDP 3478** (STUN du DERP embarqué) et **UDP 41641**
+(WireGuard direct) ; créer les enregistrements DNS `headscale` et `headplane` vers l'IP publique.
+
+Premier enrôlement (une fois, à la main) :
+
+```sh
+sudo headscale users create phos
+sudo headscale preauthkeys create -u phos        # clé pour --auth-key
+sudo headscale apikeys create                    # à coller dans l'UI Headplane
+sudo tailscale up --login-server=https://headscale.boshi.moe --auth-key <clé>
+tailscale ip -4                                  # 100.64.0.1 attendu (cf. tailnetIp dans headscale.nix)
+```
+
+Téléphone : app Tailscale → *Use an alternate server* → `https://headscale.boshi.moe`, DNS
+Tailscale activé, **aucun exit node**.
+
 ## Ajouter une machine à Beszel
 
 Le hub tourne sur `phos`, en LAN only : <https://beszel.boshi.moe>. Dans l'UI, _Add System_ →

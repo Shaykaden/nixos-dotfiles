@@ -72,6 +72,16 @@
           upstream = "http://${config.services.beszel.hub.host}:${toString config.services.beszel.hub.port}";
         };
 
+        # Control plane : joignable sans VPN (enrôlement, DERP sur le même host).
+        headscale = {
+          upstream = "http://${config.services.headscale.address}:${toString config.services.headscale.port}";
+        };
+
+        headplane = {
+          middlewares = [ "lan-only" ];
+          upstream = "http://${config.services.headplane.settings.server.host}:${toString config.services.headplane.settings.server.port}";
+        };
+
         tinyauth = {
           middlewares = [ "lan-only" ];
           upstream = "http://${config.services.tinyauth.settings.SERVER_ADDRESS}:${toString config.services.tinyauth.settings.SERVER_PORT}";
@@ -138,7 +148,7 @@
         rule = entry.rule or "Host(`${entry.subdomain or name}.${identity.domain}`)";
         entryPoints = [ "https" ];
         service = name;
-        inherit (entry) middlewares;
+        middlewares = entry.middlewares or [ ];
         tls.certResolver = "porkbun";
       };
 
@@ -239,6 +249,8 @@
             "::1/128"
             "192.168.1.0/24"
             "2001:861:3a06:2be0::/64"
+            # IP tailnet (Headscale) : un appareil sur le VPN vaut accès LAN.
+            "100.64.0.0/10"
           ];
         };
       };

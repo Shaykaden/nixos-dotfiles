@@ -4,6 +4,9 @@
     imports = [
       self.nixosModules.beszel-hub
       self.nixosModules.rootless
+      self.nixosModules.tailscale
+      self.nixosModules.headscale
+      self.nixosModules.headplane
       self.nixosModules.languagetool
       self.nixosModules.profilarr
       self.nixosModules.traefik
