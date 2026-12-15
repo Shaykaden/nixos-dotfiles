@@ -5,7 +5,7 @@
 }:
 {
   flake.nixosConfigurations.phos = inputs.nixpkgs.lib.nixosSystem {
-    specialArgs.identity = import ../../../identity.nix;
+    specialArgs.identity = import ./_identity.nix;
 
     modules = [
       self.nixosModules.phosConfiguration

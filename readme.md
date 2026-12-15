@@ -2,8 +2,11 @@
 
 Configuration NixOS personnelle en pattern **dendritic** : `flake-parts` produit les sorties et
 `import-tree` importe automatiquement tout fichier `.nix` sous `modules/`, sans liste d'imports à
-maintenir. Home-manager est branché comme module NixOS. Un seul hôte : `phos` (hostname `nixos`,
-`stateVersion` 26.05), sur `nixpkgs` `nixos-unstable`, avec niri et noctalia.
+maintenir. Home-manager est branché comme module NixOS. Deux hôtes : `phos` (poste de travail,
+hostname `nixos`, `stateVersion` 26.05, sur `nixpkgs` `nixos-unstable`, avec niri et noctalia) et
+`kongou` (NAS headless, hostname `kongou`, profil `nas` : base + tailscale/headscale/headplane).
+L'identité par machine est dans `modules/hosts/<hôte>/_identity.nix`, la logique commune dans
+`modules/lib/_identity.nix`.
 
 ## Structure
 
@@ -23,16 +26,24 @@ maintenir. Home-manager est branché comme module NixOS. Un seul hôte : `phos` 
     │   ├── gaming/
     │   ├── services/
     │   └── system/
+    ├── lib/
+    │   └── _identity.nix
     ├── profiles/
     │   ├── base.nix
     │   └── workstation.nix
     └── hosts/
-        └── phos/
+        ├── phos/
+        │   ├── default.nix
+        │   ├── configuration.nix
+        │   ├── _identity.nix
+        │   ├── _hardware.nix
+        │   ├── _niri-home.nix
+        │   └── hardware-configuration.nix
+        └── kongou/
             ├── default.nix
             ├── configuration.nix
-            ├── _hardware.nix
-            ├── _niri-home.nix
-            └── hardware-configuration.nix
+            ├── _identity.nix
+            └── _hardware.nix
 ```
 
 ## Commandes
@@ -41,17 +52,30 @@ maintenir. Home-manager est branché comme module NixOS. Un seul hôte : `phos` 
 nh os -q switch . -H phos
 ```
 
-## Action manuel pour le nas
+## À faire pour le NAS (kongou)
 
-- Taguer les indexers à la main dans Sonarr et Radarr (_Settings → Indexers_, entrées suffixées
-  `(Prowlarr)` → _Tags_) : Prowlarr ne recopie jamais ses tags vers les *arr.
-- Qbittorrent -> changer le type de database
-- Setup qui
-- Setup plex
-- Setup Jellyfin : se connecter une fois en SSO (`boshi`) pour créer le compte puis lui ajouter les droits; Quick Connect
-  (`https://jellyfin.boshi.moe/sso/OIDC/QuickConnect/tinyauth`) pour les clients TV/mobile.
-- Setup Seerr
-- Setup Tracearr
+### Mise en place
+- [ ] Générer `modules/hosts/kongou/hardware-configuration.nix` sur la machine (`nixos-generate-config --show-hardware-config`)
+      avec l'export `flake.nixosModules.kongouHardware = …` — sans lui, `nixosConfigurations.kongou` ne s'évalue pas
+      (`attribute 'kongouHardware' missing`).
+- [ ] Compléter `modules/hosts/kongou/_hardware.nix` (pilotes, kernel, swap) — vide pour l'instant.
+- [ ] Vérifier `modules/hosts/kongou/_identity.nix` : `email` (identifiant OIDC), `lan.allowList`
+      (subnet de la box du NAS, IPv6), `containers` (uid/gid) et `acmeEmail` si le compte ACME change.
+- [ ] Ajouter la clé age du NAS dans `secrets.yaml` (recipient) pour que sops puisse déchiffrer sur cette machine.
+- [ ] Installer le système : `nh os switch . -H kongou` (depuis la machine, ou `nixos-install`).
+
+### Après démarrage
+- [ ] Enrôler le NAS en tant que nœud Headscale (voir la section « Tailscale (Headscale) » :
+      utilisateur `kongou`, preauth key, `tailscale up`, `tailscale ip -4` doit donner `100.64.0.1`).
+- [ ] Taguer les indexers à la main dans Sonarr et Radarr (_Settings → Indexers_, entrées suffixées
+      `(Prowlarr)` → _Tags_) : Prowlarr ne recopie jamais ses tags vers les *arr.
+- [ ] Qbittorrent -> changer le type de database
+- [ ] Setup qui
+- [ ] Setup plex
+- [ ] Setup Jellyfin : se connecter une fois en SSO (`boshi`) pour créer le compte puis lui ajouter les droits; Quick Connect
+      (`https://jellyfin.boshi.moe/sso/OIDC/QuickConnect/tinyauth`) pour les clients TV/mobile.
+- [ ] Setup Seerr
+- [ ] Setup Tracearr
 
 ## Tailscale (Headscale)
 

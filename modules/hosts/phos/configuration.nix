@@ -11,7 +11,7 @@
         ./_hardware.nix # spécificités matérielles de cet hôte
       ];
 
-      networking.hostName = "nixos";
+      networking.hostName = identity.hostName;
 
       # Comptes de la machine ; la config home de chacun est branchée juste en dessous.
       users.users.${identity.username} = {

@@ -1,15 +1,20 @@
 # Socle système commun à toute machine NixOS (poste, serveur, futur NAS).
 # Réutilisable tel quel : fuseau, locales, clavier et shell sont les mêmes
 # partout. Le bureau vit dans features/desktop/, les comptes dans l'hôte.
-{ self, ... }: {
+{ self, lib, ... }: {
   flake.nixosModules.system =
-    { pkgs, ... }:
+    { pkgs, identity, ... }:
     {
       imports = [
         self.nixosModules.nh
         self.nixosModules.storage
         self.nixosModules.tack
       ];
+
+      sops = {
+        age.keyFile = lib.mkDefault identity.sopsAgeKey;
+        defaultSopsFile = lib.mkDefault identity.sopsFile;
+      };
 
       nix.settings.experimental-features = [
         "nix-command"

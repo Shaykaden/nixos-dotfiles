@@ -1,9 +1,14 @@
 # Beszel : agent système, socle commun aux rôles `pc` et `nas`.
 # LISTEN et SERVICE_PATTERNS sont posés par le rôle ; le socket podman vient de
-# l'utilisateur partagé des quadlets rootless (identity.nix).
+# l'utilisateur partagé des quadlets rootless (modules/lib/_identity.nix).
 {
   flake.nixosModules.beszel-agent =
-    { config, identity, lib, ... }:
+    {
+      config,
+      identity,
+      lib,
+      ...
+    }:
     let
       # Lu depuis identity et non `config.users.users` : le module beszel définit
       # lui-même `users.users`, la lecture croisée récurse à l'éval.
@@ -35,7 +40,7 @@
       };
 
       sops = {
-        age.keyFile = lib.mkDefault "/home/phos/.config/sops/age/keys.txt";
+        age.keyFile = lib.mkDefault identity.sopsAgeKey;
         defaultSopsFile = lib.mkDefault ../../../../secrets.yaml;
 
         # KEY=ssh-ed25519 … fournie par le hub (Add System).

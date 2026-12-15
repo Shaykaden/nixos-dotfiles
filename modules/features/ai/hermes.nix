@@ -10,7 +10,7 @@
       # Secret déchiffré à l'activation système : côté home-manager il n'est
       # pas encore là quand l'activation de boot lit hermes-env.
       sops = {
-        age.keyFile = "/home/phos/.config/sops/age/keys.txt";
+        age.keyFile = identity.sopsAgeKey;
         defaultSopsFile = ../../../secrets.yaml;
         secrets."hermes-env" = {
           owner = identity.username;

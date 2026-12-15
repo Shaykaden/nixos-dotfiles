@@ -1,5 +1,5 @@
 # Utilisateur système partagé par les conteneurs quadlet rootless (nom et uid
-# dans identity.nix) : un seul manager systemd pour tous les quadlets, donc un
+# dans modules/lib/_identity.nix) : un seul manager systemd pour tous les quadlets, donc un
 # seul socket podman à exposer (agent beszel). Les états restent séparés, un
 # répertoire par service sous /var/lib.
 {

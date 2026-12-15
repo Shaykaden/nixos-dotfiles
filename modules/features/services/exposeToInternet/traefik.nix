@@ -244,14 +244,7 @@
           # qBittorrent, ...) : middlewares = [ "lan-only" "tinyauth" ];
           middlewares.tinyauth.forwardAuth.address = "http://127.0.0.1:3000/api/auth/traefik";
 
-          middlewares."lan-only".ipAllowList.sourceRange = [
-            "127.0.0.1/32"
-            "::1/128"
-            "192.168.1.0/24"
-            "2001:861:3a06:2be0::/64"
-            # IP tailnet (Headscale) : un appareil sur le VPN vaut accès LAN.
-            "100.64.0.0/10"
-          ];
+          middlewares."lan-only".ipAllowList.sourceRange = identity.lan.allowList;
         };
       };
 
@@ -303,7 +296,7 @@
 
       sops = {
         # Clé age de déchiffrement, hors du dépôt (jamais commitée).
-        age.keyFile = "/home/phos/.config/sops/age/keys.txt";
+        age.keyFile = identity.sopsAgeKey;
         defaultSopsFile = ../../../../secrets.yaml;
 
         # Lignes `CLE=valeur` attendues par traefik (EnvironmentFile + lego) :

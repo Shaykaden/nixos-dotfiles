@@ -5,7 +5,7 @@
 # registre, `nix build` échoue. Rien n'est appliqué à moitié au switch.
 #
 # Rootless : l'unit vit dans le manager systemd de l'utilisateur système partagé
-# `containers` (identity.nix), pas dans celui de PID 1. Podman et conmon tournent
+# `containers` (modules/lib/_identity.nix), pas dans celui de PID 1. Podman et conmon tournent
 # donc sans privilège : une évasion du conteneur ne donne pas root, et l'évasion
 # du user namespace ne donne même pas le compte `phos`.
 #

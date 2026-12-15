@@ -1,6 +1,6 @@
 # Profilarr (gestion des quality profiles et custom formats Radarr/Sonarr) et son
 # parser, en conteneurs quadlet/Podman ROOTLESS sous l'utilisateur système partagé
-# `podman` (identity.nix) : même manager systemd, même socket podman pour
+# `podman` (modules/lib/_identity.nix) : même manager systemd, même socket podman pour
 # l'agent beszel, un seul uid à gérer.
 #
 # Les deux images sont figées par digest et chargées depuis le store : aucun
