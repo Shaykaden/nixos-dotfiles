@@ -45,11 +45,13 @@ nh os -q switch . -H phos
 
 - Taguer les indexers à la main dans Sonarr et Radarr (_Settings → Indexers_, entrées suffixées
   `(Prowlarr)` → _Tags_) : Prowlarr ne recopie jamais ses tags vers les *arr.
+- Qbittorrent -> changer le type de database
 - Setup qui
 - Setup plex
 - Setup Jellyfin : se connecter une fois en SSO (`boshi`) pour créer le compte puis lui ajouter les droits; Quick Connect
   (`https://jellyfin.boshi.moe/sso/OIDC/QuickConnect/tinyauth`) pour les clients TV/mobile.
 - Setup Seerr
+- Setup Tracearr
 
 ## Ajouter une machine à Beszel
 
