@@ -56,21 +56,12 @@ nh os -q switch . -H phos
 
 ### Mise en place
 
-- nix --extra-experimental-features "nix-command flakes" <cmd>
-- [ ] Générer `modules/hosts/kongou/hardware-configuration.nix` sur la machine, depuis l'ISO où le dépôt est monté sur `/etc/dotfiles` :
-
-      ```sh
-      cd /etc/dotfiles/modules/hosts/kongou
-      nixos-generate-config --show-hardware-config > hardware-configuration.nix
-      ```
-
-      avec l'export `flake.nixosModules.kongouHardware = …` — sans lui, `nixosConfigurations.kongou` ne s'évalue pas
-      (`attribute 'kongouHardware' missing`).
-
-- [ ] Compléter `modules/hosts/kongou/_hardware.nix` (pilotes, kernel, swap) — vide pour l'instant.
-- [ ] Vérifier `modules/hosts/kongou/_identity.nix` : `email` (identifiant OIDC), `lan.allowList`
-      (subnet de la box du NAS, IPv6), `containers` (uid/gid) et `acmeEmail` si le compte ACME change.
-- [ ] Ajouter la clé age du NAS dans `secrets.yaml` (recipient) pour que sops puisse déchiffrer sur cette machine.
+- export NIX_CONFIG="experimental-features = nix-command flakes"
+- nix-shell -p git neovim
+- git clone https://github.com/shaykaden/nixos-dotfiles
+- cd nixos-dotfiles
+- nixos-generate-config --show-hardware-config > ./hardware-configuration.nix
+- copy age key file
 - [ ] Installer le système : `nh os switch . -H kongou` (depuis la machine, ou `nixos-install`).
 
 ### Après démarrage
