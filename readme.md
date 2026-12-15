@@ -55,7 +55,8 @@ nh os -q switch . -H phos
 
 ## Tailscale (Headscale)
 
-Contrôle `https://headscale.boshi.moe`, UI `https://headplane.boshi.moe` (LAN ou tailnet seulement).
+Contrôle `https://headscale.boshi.moe`, UI `https://headplane.boshi.moe/admin` (LAN ou tailnet
+seulement ; Headplane vit sous `/admin`, son `base_path` par défaut).
 Côté box : forward TCP 443 (déjà là) + **UDP 3478** (STUN du DERP embarqué) et **UDP 41641**
 (WireGuard direct) ; créer les enregistrements DNS `headscale` et `headplane` vers l'IP publique.
 
@@ -63,14 +64,19 @@ Premier enrôlement (une fois, à la main) :
 
 ```sh
 sudo headscale users create phos
-sudo headscale preauthkeys create -u phos        # clé pour --auth-key
+sudo headscale users list                        # relever l'ID (1)
+sudo headscale preauthkeys create -u 1           # -u attend l'ID, pas le nom
 sudo headscale apikeys create                    # à coller dans l'UI Headplane
 sudo tailscale up --login-server=https://headscale.boshi.moe --auth-key <clé>
 tailscale ip -4                                  # 100.64.0.1 attendu (cf. tailnetIp dans headscale.nix)
 ```
 
-Téléphone : app Tailscale → *Use an alternate server* → `https://headscale.boshi.moe`, DNS
-Tailscale activé, **aucun exit node**.
+Téléphone : app Tailscale → *Use an alternate server* → `https://headscale.boshi.moe`. La page
+affichée donne un `auth-id` à valider ici : `sudo headscale auth register --auth-id <id> --user phos`.
+DNS Tailscale activé, **aucun exit node**.
+
+SSH : Tailscale SSH (aucun sshd ni clé). Depuis un appareil du tailnet :
+`ssh phos@100.64.0.1` ou `ssh root@nixos.tailnet.boshi.moe` (n'importe quel client SSH marche).
 
 ## Ajouter une machine à Beszel
 

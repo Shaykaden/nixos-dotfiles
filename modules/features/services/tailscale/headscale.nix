@@ -24,10 +24,31 @@
         "tinyauth"
         "tracearr"
       ];
+
+      # Tailscale SSH : tout appareil du tailnet de l'utilisateur peut se
+      # connecter sur ses propres appareils, en root ou non-root. Sans
+      # `acls`/`grants`, Headscale laisse tout le trafic passer comme avant.
+      policy = builtins.toFile "headscale-policy.hujson" (
+        builtins.toJSON {
+          ssh = [
+            {
+              action = "accept";
+              src = [ "autogroup:member" ];
+              dst = [ "autogroup:self" ];
+              users = [
+                "autogroup:nonroot"
+                "root"
+              ];
+            }
+          ];
+        }
+      );
     in
     {
       services.headscale = {
         enable = true;
+        # 8080 est déjà pris par la LAPI CrowdSec (cf. crowdsec.nix).
+        port = 8085;
         settings = {
           server_url = "https://headscale.${identity.domain}";
 
@@ -46,16 +67,19 @@
 
           taildrop.enabled = false;
 
+          policy.path = policy;
+
           # Split-horizon : boshi.moe résolu vers le tailnet pour les appareils
           # enrôlés seulement. nixpkgs impose un résolveur global dès que
-          # override_local_dns est vrai (Quad9, sans journalisation).
+          # override_local_dns est vrai. Quad9 est hors d'usage en France
+          # (REFUSED / 403 depuis la décision de justice) : Cloudflare, non filtré.
           dns = {
             magic_dns = true;
             base_domain = "tailnet.${identity.domain}";
             override_local_dns = true;
             nameservers.global = [
-              "9.9.9.9"
-              "149.112.112.112"
+              "1.1.1.1"
+              "1.0.0.1"
             ];
             extra_records = map (subdomain: {
               name = "${subdomain}.${identity.domain}";

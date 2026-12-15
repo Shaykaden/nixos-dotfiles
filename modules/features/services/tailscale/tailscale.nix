@@ -13,6 +13,9 @@
         # `--login-server` n'est passé que si authKeyFile est défini : le
         # premier enrôlement se fait à la main (cf. readme.md).
         extraUpFlags = [ "--login-server=https://headscale.${identity.domain}" ];
+
+        # Serveur Tailscale SSH (policy dans policy.hujson côté Headscale).
+        extraSetFlags = [ "--ssh" ];
       };
     };
 }
