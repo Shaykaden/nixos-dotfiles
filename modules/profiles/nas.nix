@@ -7,13 +7,13 @@
       self.nixosModules.tailscale
       self.nixosModules.headscale
       self.nixosModules.headplane
+      self.nixosModules.traefik
     ];
   };
 
   flake.homeModules.nas = {
     imports = [
       self.homeModules.base
-      self.homeModules.cli
     ];
   };
 }

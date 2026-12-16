@@ -11,6 +11,7 @@
     imports = [
       self.homeModules.cli
       self.homeModules.system
+      self.homeModules.devenv
     ];
   };
 }

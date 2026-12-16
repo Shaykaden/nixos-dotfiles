@@ -58,19 +58,19 @@
         # LanguageTool n'a aucune authentification : le token du premier segment
         # de chemin est retiré AVANT `crowdsec`, pour que l'AppSec voie /v2/...
         # et applique son `exclude-api` (cf. en-tête du fichier).
-        languagetool = {
-          middlewares = [
-            "languagetool-strip"
-            "crowdsec"
-          ];
-          rule = "Host(`languagetool.${identity.domain}`) && (PathPrefix(`/__LT_TOKEN__`) || PathPrefix(`/crowdsec-internal`))";
-          upstream = "http://127.0.0.1:${toString config.services.languagetool.port}";
-        };
+       #languagetool = {
+       #  middlewares = [
+       #    "languagetool-strip"
+       #    "crowdsec"
+       #  ];
+       #  rule = "Host(`languagetool.${identity.domain}`) && (PathPrefix(`/__LT_TOKEN__`) || PathPrefix(`/crowdsec-internal`))";
+       #  upstream = "http://127.0.0.1:${toString config.services.languagetool.port}";
+       #};
 
-        beszel = {
-          middlewares = [ "lan-only" ];
-          upstream = "http://${config.services.beszel.hub.host}:${toString config.services.beszel.hub.port}";
-        };
+       #beszel = {
+       #  middlewares = [ "lan-only" ];
+       #  upstream = "http://${config.services.beszel.hub.host}:${toString config.services.beszel.hub.port}";
+       #};
 
         # Control plane : joignable sans VPN (enrôlement, DERP sur le même host).
         headscale = {
@@ -82,66 +82,66 @@
           upstream = "http://${config.services.headplane.settings.server.host}:${toString config.services.headplane.settings.server.port}";
         };
 
-        tinyauth = {
-          middlewares = [ "lan-only" ];
-          upstream = "http://${config.services.tinyauth.settings.SERVER_ADDRESS}:${toString config.services.tinyauth.settings.SERVER_PORT}";
-        };
+       #tinyauth = {
+       #  middlewares = [ "lan-only" ];
+       #  upstream = "http://${config.services.tinyauth.settings.SERVER_ADDRESS}:${toString config.services.tinyauth.settings.SERVER_PORT}";
+       #};
 
-        # OIDC natif sur Tinyauth, donc pas de forward-auth.
-        radarr = {
-          middlewares = [ "lan-only" ];
-          upstream = "http://${config.nixflix.radarr.connectionAddress}:${toString config.nixflix.radarr.config.hostConfig.port}";
-        };
+       ## OIDC natif sur Tinyauth, donc pas de forward-auth.
+       #radarr = {
+       #  middlewares = [ "lan-only" ];
+       #  upstream = "http://${config.nixflix.radarr.connectionAddress}:${toString config.nixflix.radarr.config.hostConfig.port}";
+       #};
 
-        sonarr = {
-          middlewares = [ "lan-only" ];
-          upstream = "http://${config.nixflix.sonarr.connectionAddress}:${toString config.nixflix.sonarr.config.hostConfig.port}";
-        };
+       #sonarr = {
+       #  middlewares = [ "lan-only" ];
+       #  upstream = "http://${config.nixflix.sonarr.connectionAddress}:${toString config.nixflix.sonarr.config.hostConfig.port}";
+       #};
 
-        # SSO natif via le plugin Jellyfin, donc pas de forward-auth
-        jellyfin = {
-          middlewares = [ "lan-only" ];
-          upstream = "http://${config.nixflix.jellyfin.connectionAddress}:${toString config.nixflix.jellyfin.network.internalHttpPort}";
-        };
+       ## SSO natif via le plugin Jellyfin, donc pas de forward-auth
+       #jellyfin = {
+       #  middlewares = [ "lan-only" ];
+       #  upstream = "http://${config.nixflix.jellyfin.connectionAddress}:${toString config.nixflix.jellyfin.network.internalHttpPort}";
+       #};
 
-        # auth plex.tv, donc pas de forward-auth
-        plex = {
-          middlewares = [ "lan-only" ];
-          upstream = "http://127.0.0.1:32400";
-        };
+       ## auth plex.tv, donc pas de forward-auth
+       #plex = {
+       #  middlewares = [ "lan-only" ];
+       #  upstream = "http://127.0.0.1:32400";
+       #};
 
-        profilarr = {
-          middlewares = [ "lan-only" ];
-          upstream = "http://127.0.0.1:${toString config.services.profilarr.port}";
-        };
+       #profilarr = {
+       #  middlewares = [ "lan-only" ];
+       #  upstream = "http://127.0.0.1:${toString config.services.profilarr.port}";
+       #};
 
-        prowlarr = {
-          middlewares = [
-            "lan-only"
-            "tinyauth"
-          ];
-          upstream = "http://${config.nixflix.prowlarr.connectionAddress}:${toString config.nixflix.prowlarr.config.hostConfig.port}";
-        };
+       #prowlarr = {
+       #  middlewares = [
+       #    "lan-only"
+       #    "tinyauth"
+       #  ];
+       #  upstream = "http://${config.nixflix.prowlarr.connectionAddress}:${toString config.nixflix.prowlarr.config.hostConfig.port}";
+       #};
 
-        qbittorrent = {
-          subdomain = "qbit";
-          middlewares = [
-            "lan-only"
-            "tinyauth"
-          ];
-          upstream = "http://${config.nixflix.torrentClients.qbittorrent.connectionAddress}:${toString config.nixflix.torrentClients.qbittorrent.webuiPort}";
-        };
+       #qbittorrent = {
+       #  subdomain = "qbit";
+       #  middlewares = [
+       #    "lan-only"
+       #    "tinyauth"
+       #  ];
+       #  upstream = "http://${config.nixflix.torrentClients.qbittorrent.connectionAddress}:${toString config.nixflix.torrentClients.qbittorrent.webuiPort}";
+       #};
 
-        qui = {
-          middlewares = [ "lan-only" ];
-          upstream = "http://${config.services.qui.settings.host}:${toString config.services.qui.settings.port}";
-        };
+       #qui = {
+       #  middlewares = [ "lan-only" ];
+       #  upstream = "http://${config.services.qui.settings.host}:${toString config.services.qui.settings.port}";
+       #};
 
-        # OIDC natif sur Tinyauth, donc pas de forward-auth.
-        tracearr = {
-          middlewares = [ "lan-only" ];
-          upstream = "http://127.0.0.1:${toString config.services.tracearr.port}";
-        };
+       ## OIDC natif sur Tinyauth, donc pas de forward-auth.
+       #tracearr = {
+       #  middlewares = [ "lan-only" ];
+       #  upstream = "http://127.0.0.1:${toString config.services.tracearr.port}";
+       #};
       };
 
       mkRouter = name: entry: {
@@ -208,10 +208,10 @@
           # Plugin communautaire chargé (et téléchargé au démarrage depuis
           # plugins.traefik.io) dans /var/lib/traefik/plugins-storage : c'est lui
           # qui parle à l'AppSec (L7), le bouncer firewall restant en L3.
-          experimental.plugins.crowdsec = {
-            moduleName = "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin";
-            version = "v1.8.1";
-          };
+          #experimental.plugins.crowdsec = {
+          #  moduleName = "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin";
+          #  version = "v1.8.1";
+          #};
 
           # `providers.file.filename` volontairement ABSENT : le module le
           # renseigne lui-même avec le chemin de la config dynamique qu'il
@@ -231,14 +231,14 @@
 
           # Bouncer L7 : décisions de la LAPI + requête poussée à l'AppSec
           # (WAF, et le challenge bot). Clé lue dans le secret sops.
-          middlewares.crowdsec.plugin.crowdsec = {
-            enabled = true;
-            crowdsecMode = "live";
-            crowdsecLapiHost = "127.0.0.1:8080";
-            crowdsecLapiKeyFile = config.sops.secrets."crowdsec-traefik-key".path;
-            crowdsecAppsecEnabled = true;
-            crowdsecAppsecHost = "127.0.0.1:7422";
-          };
+          #middlewares.crowdsec.plugin.crowdsec = {
+          #  enabled = true;
+          #  crowdsecMode = "live";
+          #  crowdsecLapiHost = "127.0.0.1:8080";
+          #  crowdsecLapiKeyFile = config.sops.secrets."crowdsec-traefik-key".path;
+          #  crowdsecAppsecEnabled = true;
+          #  crowdsecAppsecHost = "127.0.0.1:7422";
+          #};
 
           # À poser dans `exposed` sur les services sans OIDC (Prowlarr,
           # qBittorrent, ...) : middlewares = [ "lan-only" "tinyauth" ];

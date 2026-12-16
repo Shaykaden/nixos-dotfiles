@@ -24,11 +24,11 @@
       home-manager.extraSpecialArgs = { inherit identity; };
       home-manager.users.${identity.username} = self.homeModules.kongouConfiguration;
 
-      system.stateVersion = "26.05"; # release d'installation, ne pas modifier
+      system.stateVersion = "26.11"; # release d'installation, ne pas modifier
     };
 
   flake.homeModules.kongouConfiguration = { identity, ... }: {
-    imports = [ self.homeModules.base ];
+    imports = [ self.homeModules.nas ];
 
     home = {
       username = identity.username;
@@ -39,6 +39,6 @@
     programs.bash.enable = true;
     programs.bash.shellAliases.ll = "ls -l";
 
-    home.stateVersion = "26.05";
+    home.stateVersion = "26.11";
   };
 }
