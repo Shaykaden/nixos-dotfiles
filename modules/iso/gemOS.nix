@@ -64,6 +64,7 @@ let
               qemu.options = [
                 "-drive file=${config.system.build.isoImage}/iso/${config.image.fileName},if=none,id=cd0,media=cdrom,readonly=on"
                 "-device ide-cd,bus=ide.0,drive=cd0,bootindex=2"
+                "-virtfs local,path=/home/phos/.config/sops/age,mount_tag=agekey,security_model=none,readonly=on"
               ];
             };
           };

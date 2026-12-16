@@ -8,7 +8,7 @@
       self.nixosModules.dev
       self.nixosModules.gaming
       self.nixosModules.ai
-      self.nixosModules.services
+      self.nixosModules.tailscale
       self.nixosModules.beszel-agent-pc # rôle beszel de cette classe de machine
     ];
   };

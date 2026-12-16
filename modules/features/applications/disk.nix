@@ -1,5 +1,8 @@
 {
   flake.homeModules.disk = { pkgs, ... }: {
-    home.packages = with pkgs; [ baobab ];
+    home.packages = with pkgs; [
+      baobab
+      impression
+    ];
   };
 }
