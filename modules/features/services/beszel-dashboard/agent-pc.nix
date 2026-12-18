@@ -1,13 +1,11 @@
-# Beszel : rôle « pc » — hub local et agent joignable en loopback.
-# Une seconde machine pc coupe le hub avec `services.beszel.hub.enable = false;`.
-{ self, lib, ... }: {
+# Beszel : rôle « pc » — agent joignable depuis le hub (kongou) via le tailnet.
+{ self, ... }: {
   flake.nixosModules.beszel-agent-pc = {
     imports = [ self.nixosModules.beszel-agent ];
 
-    services.beszel.hub.enable = lib.mkDefault true;
-
-    services.beszel.agent.environment = {
-      LISTEN = "127.0.0.1:45876";
+    services.beszel.agent = {
+      openFirewall = true;
+      environment.LISTEN = "0.0.0.0:45876";
     };
   };
 }
