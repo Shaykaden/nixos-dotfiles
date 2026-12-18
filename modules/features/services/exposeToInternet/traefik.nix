@@ -195,6 +195,13 @@
 
             dnsChallenge = {
               provider = "porkbun";
+              # Le résolveur Tailscale de l'hôte répond NOTIMP aux requêtes SOA
+              # des noms de `extra_records` (beszel, tinyauth, headplane…) :
+              # sans résolveur public, lego ne trouve pas la zone.
+              resolvers = [
+                "1.1.1.1:53"
+                "1.0.0.1:53"
+              ];
               # Attend que le TXT soit propagé chez l'autorité avant de rendre la
               # main à Let's Encrypt. En 3.x le champ est sous `propagation`
               # (`dnsChallenge.delayBeforeChecks` n'existe plus : "field not found").
