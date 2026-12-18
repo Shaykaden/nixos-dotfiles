@@ -210,12 +210,11 @@
           };
         };
 
-        # TODO : a activer une fois jellyfin ajouté
-        #seerr = {
-        #  enable = true;
-        #  apiKey._secret = config.sops.secrets."arrs/seerr/apikey".path;
-        #  jellyfin.hostname = "https://jellyfin.${identity.domain}";
-        #};
+        seerr = {
+          enable = true;
+          apiKey._secret = config.sops.secrets."arrs/seerr/apikey".path;
+          jellyfin.hostname = "https://jellyfin.${identity.domain}";
+        };
 
         # WireGuard : qBittorrent sort par le tunnel, l'hôte et les arrs restent
         # sur le réseau normal.

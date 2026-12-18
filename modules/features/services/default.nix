@@ -13,7 +13,7 @@
       self.nixosModules.traefik
       self.nixosModules.tinyauth
       self.nixosModules.nixflix
-      # self.nixosModules.plex
+      self.nixosModules.plex
       self.nixosModules.qui
       self.nixosModules.tracearr
       self.nixosModules.qbittorrent-protonvpn-dynamic-port
