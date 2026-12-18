@@ -17,7 +17,7 @@
       self.nixosModules.qui
       self.nixosModules.tracearr
       self.nixosModules.qbittorrent-protonvpn-dynamic-port
-      # self.nixosModules.crowdsec
+      self.nixosModules.crowdsec
     ];
   };
 }

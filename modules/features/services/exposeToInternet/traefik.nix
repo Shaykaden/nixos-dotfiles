@@ -84,61 +84,61 @@
           upstream = "http://${config.services.tinyauth.settings.SERVER_ADDRESS}:${toString config.services.tinyauth.settings.SERVER_PORT}";
         };
 
-       ## OIDC natif sur Tinyauth, donc pas de forward-auth.
-       #radarr = {
-       #  middlewares = [ "lan-only" ];
-       #  upstream = "http://${config.nixflix.radarr.connectionAddress}:${toString config.nixflix.radarr.config.hostConfig.port}";
-       #};
+        ## OIDC natif sur Tinyauth, donc pas de forward-auth.
+        radarr = {
+          middlewares = [ "lan-only" ];
+          upstream = "http://${config.nixflix.radarr.connectionAddress}:${toString config.nixflix.radarr.config.hostConfig.port}";
+        };
 
-       #sonarr = {
-       #  middlewares = [ "lan-only" ];
-       #  upstream = "http://${config.nixflix.sonarr.connectionAddress}:${toString config.nixflix.sonarr.config.hostConfig.port}";
-       #};
+        sonarr = {
+          middlewares = [ "lan-only" ];
+          upstream = "http://${config.nixflix.sonarr.connectionAddress}:${toString config.nixflix.sonarr.config.hostConfig.port}";
+        };
 
-       ## SSO natif via le plugin Jellyfin, donc pas de forward-auth
-       #jellyfin = {
-       #  middlewares = [ "lan-only" ];
-       #  upstream = "http://${config.nixflix.jellyfin.connectionAddress}:${toString config.nixflix.jellyfin.network.internalHttpPort}";
-       #};
+        ## SSO natif via le plugin Jellyfin, donc pas de forward-auth
+        jellyfin = {
+          middlewares = [ "lan-only" ];
+          upstream = "http://${config.nixflix.jellyfin.connectionAddress}:${toString config.nixflix.jellyfin.network.internalHttpPort}";
+        };
 
-       ## auth plex.tv, donc pas de forward-auth
-       #plex = {
-       #  middlewares = [ "lan-only" ];
-       #  upstream = "http://127.0.0.1:32400";
-       #};
+        ## auth plex.tv, donc pas de forward-auth
+        #plex = {
+        #  middlewares = [ "lan-only" ];
+        #  upstream = "http://127.0.0.1:32400";
+        #};
 
-       #profilarr = {
-       #  middlewares = [ "lan-only" ];
-       #  upstream = "http://127.0.0.1:${toString config.services.profilarr.port}";
-       #};
+        profilarr = {
+          middlewares = [ "lan-only" ];
+          upstream = "http://127.0.0.1:${toString config.services.profilarr.port}";
+        };
 
-       #prowlarr = {
-       #  middlewares = [
-       #    "lan-only"
-       #    "tinyauth"
-       #  ];
-       #  upstream = "http://${config.nixflix.prowlarr.connectionAddress}:${toString config.nixflix.prowlarr.config.hostConfig.port}";
-       #};
+        prowlarr = {
+          middlewares = [
+            "lan-only"
+            "tinyauth"
+          ];
+          upstream = "http://${config.nixflix.prowlarr.connectionAddress}:${toString config.nixflix.prowlarr.config.hostConfig.port}";
+        };
 
-       #qbittorrent = {
-       #  subdomain = "qbit";
-       #  middlewares = [
-       #    "lan-only"
-       #    "tinyauth"
-       #  ];
-       #  upstream = "http://${config.nixflix.torrentClients.qbittorrent.connectionAddress}:${toString config.nixflix.torrentClients.qbittorrent.webuiPort}";
-       #};
+        qbittorrent = {
+          subdomain = "qbit";
+          middlewares = [
+            "lan-only"
+            "tinyauth"
+          ];
+          upstream = "http://${config.nixflix.torrentClients.qbittorrent.connectionAddress}:${toString config.nixflix.torrentClients.qbittorrent.webuiPort}";
+        };
 
-       #qui = {
-       #  middlewares = [ "lan-only" ];
-       #  upstream = "http://${config.services.qui.settings.host}:${toString config.services.qui.settings.port}";
-       #};
+        qui = {
+          middlewares = [ "lan-only" ];
+          upstream = "http://${config.services.qui.settings.host}:${toString config.services.qui.settings.port}";
+        };
 
-       ## OIDC natif sur Tinyauth, donc pas de forward-auth.
-       #tracearr = {
-       #  middlewares = [ "lan-only" ];
-       #  upstream = "http://127.0.0.1:${toString config.services.tracearr.port}";
-       #};
+        ## OIDC natif sur Tinyauth, donc pas de forward-auth.
+        tracearr = {
+          middlewares = [ "lan-only" ];
+          upstream = "http://127.0.0.1:${toString config.services.tracearr.port}";
+        };
       };
 
       mkRouter = name: entry: {
