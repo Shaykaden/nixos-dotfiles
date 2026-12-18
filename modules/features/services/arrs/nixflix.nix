@@ -213,6 +213,7 @@
         seerr = {
           enable = true;
           apiKey._secret = config.sops.secrets."arrs/seerr/apikey".path;
+          settings.users.newPlexLogin = true;
         };
 
         # WireGuard : qBittorrent sort par le tunnel, l'hôte et les arrs restent
