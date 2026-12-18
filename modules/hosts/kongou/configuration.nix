@@ -8,6 +8,7 @@
         inputs.home-manager.nixosModules.home-manager
         self.nixosModules.kongouHardware # hardware-configuration.nix (généré)
         self.nixosModules.nas # profil machine : socle + services tailscale
+        self.nixosModules.disks-mergefs # disques UNRAID : XFS individuel + pool mergerfs
         ./_hardware.nix # spécificités matérielles de cet hôte
       ];
 
