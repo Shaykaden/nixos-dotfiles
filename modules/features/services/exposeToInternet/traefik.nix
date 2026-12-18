@@ -79,10 +79,10 @@
           upstream = "http://${config.services.headplane.settings.server.host}:${toString config.services.headplane.settings.server.port}";
         };
 
-       #tinyauth = {
-       #  middlewares = [ "lan-only" ];
-       #  upstream = "http://${config.services.tinyauth.settings.SERVER_ADDRESS}:${toString config.services.tinyauth.settings.SERVER_PORT}";
-       #};
+        tinyauth = {
+          middlewares = [ "lan-only" ];
+          upstream = "http://${config.services.tinyauth.settings.SERVER_ADDRESS}:${toString config.services.tinyauth.settings.SERVER_PORT}";
+        };
 
        ## OIDC natif sur Tinyauth, donc pas de forward-auth.
        #radarr = {

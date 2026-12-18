@@ -49,6 +49,11 @@
           OIDC_CLIENTS_QUI_CLIENTSECRETFILE = config.sops.secrets."tinyauth/arrs-oidc-secret".path;
           OIDC_CLIENTS_QUI_TRUSTEDREDIRECTURIS = "https://qui.${identity.domain}/api/auth/oidc/callback";
 
+          OIDC_CLIENTS_BESZEL_NAME = "Beszel";
+          OIDC_CLIENTS_BESZEL_CLIENTID = "beszel";
+          OIDC_CLIENTS_BESZEL_CLIENTSECRETFILE = config.sops.secrets."tinyauth/arrs-oidc-secret".path;
+          OIDC_CLIENTS_BESZEL_TRUSTEDREDIRECTURIS = "https://beszel.${identity.domain}/api/oauth2-redirect";
+
           OIDC_CLIENTS_TRACEARR_NAME = "Tracearr";
           OIDC_CLIENTS_TRACEARR_CLIENTID = "tracearr";
           OIDC_CLIENTS_TRACEARR_CLIENTSECRETFILE = config.sops.secrets."tinyauth/arrs-oidc-secret".path;

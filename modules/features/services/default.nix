@@ -11,7 +11,7 @@
       self.nixosModules.languagetool
       # self.nixosModules.profilarr
       self.nixosModules.traefik
-      # self.nixosModules.tinyauth
+      self.nixosModules.tinyauth
       # self.nixosModules.nixflix
       # self.nixosModules.plex
       # self.nixosModules.qui
