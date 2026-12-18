@@ -66,6 +66,10 @@
             Memory = "3g";
             ShmSize = "512m";
             Ulimit = [ "nofile=65536:65536" ];
+            # netns fixe : au boot pasta copiait l'IP et les routes de wg-br
+            # (namespace VPN, seule interface routée avant le bail DHCP) et le
+            # conteneur restait sans route par défaut.
+            Network = [ "pasta:--ipv4-only,--interface,enp0s31f6,-a,10.0.2.2,-n,24,-g,10.0.2.1" ];
             Environment = [
               "TZ=${config.time.timeZone}"
               "TRUST_PROXY=true"
