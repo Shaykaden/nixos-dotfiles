@@ -15,7 +15,7 @@
         openFirewall = true;
         environment = {
           LISTEN = "0.0.0.0:45876";
-          SERVICE_PATTERNS = "traefik,crowdsec,crowdsec-firewall-bouncer,nix-daemon";
+          SERVICE_PATTERNS = "beszel-agent,beszel-hub,crowdsec,crowdsec-firewall-bouncer,headplane,headscale,jellyfin,nix-daemon,plex,prowlarr,qbittorrent,qbittorrent-protonvpn-port-forward,qui,radarr,seerr,sonarr,tailscaled,tinyauth,traefik";
           # Socket de l'utilisateur partagé : il énumère tous les quadlets de cet
           # uid, pas seulement celui d'un service.
           DOCKER_HOST = "unix:///run/rootless-podman.sock";
