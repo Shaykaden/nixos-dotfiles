@@ -251,6 +251,37 @@
         # `torrentClients.qbittorrent` ; si la WebUI reçoit un mot de passe, il
         # faudra le fournir ici en `_secret`
         downloadarr.qbittorrent.enable = true;
+
+        notif.notifiarr = {
+          apiKey._secret = config.sops.secrets."arrs/notifiarr/apikey".path;
+          sonarr = {
+            enable = true;
+            onDownload = true;
+            onGrab = false;
+            onUpgrade = false;
+            onImportComplete = false;
+            onRename = false;
+            onSeriesAdd = false;
+            onSeriesDelete = false;
+            onEpisodeFileDelete = false;
+            onEpisodeFileDeleteForUpgrade = false;
+            onApplicationUpdate = false;
+            onManualInteractionRequired = false;
+          };
+          radarr = {
+            enable = true;
+            onDownload = true;
+            onGrab = false;
+            onUpgrade = false;
+            onRename = false;
+            onMovieAdded = false;
+            onMovieDelete = false;
+            onMovieFileDelete = false;
+            onMovieFileDeleteForUpgrade = false;
+            onApplicationUpdate = false;
+            onManualInteractionRequired = false;
+          };
+        };
       };
 
       systemd.services.jellyfin.environment.LIBVA_DRIVER_NAME = "iHD";
@@ -268,6 +299,7 @@
       sops.secrets."arrs/jellyfin/admin-password" = { };
       sops.secrets."arrs/seerr/apikey" = { };
       sops.secrets."tinyauth/arrs-oidc-secret" = { };
+      sops.secrets."arrs/notifiarr/apikey" = { };
       # wg-quick.conf du fournisseur, lu au démarrage par l'unité du namespace
       sops.secrets."vpn/wg-conf" = { };
 
