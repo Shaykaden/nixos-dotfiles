@@ -58,19 +58,16 @@
         # LanguageTool n'a aucune authentification : le token du premier segment
         # de chemin est retiré AVANT `crowdsec`, pour que l'AppSec voie /v2/...
         # et applique son `exclude-api` (cf. en-tête du fichier).
-       #languagetool = {
-       #  middlewares = [
-       #    "languagetool-strip"
-       #    "crowdsec"
-       #  ];
-       #  rule = "Host(`languagetool.${identity.domain}`) && (PathPrefix(`/__LT_TOKEN__`) || PathPrefix(`/crowdsec-internal`))";
-       #  upstream = "http://127.0.0.1:${toString config.services.languagetool.port}";
-       #};
+        languagetool = {
+          middlewares = [ "languagetool-strip" ];
+          rule = "Host(`languagetool.${identity.domain}`) && (PathPrefix(`/__LT_TOKEN__`) || PathPrefix(`/crowdsec-internal`))";
+          upstream = "http://127.0.0.1:${toString config.services.languagetool.port}";
+        };
 
-       #beszel = {
-       #  middlewares = [ "lan-only" ];
-       #  upstream = "http://${config.services.beszel.hub.host}:${toString config.services.beszel.hub.port}";
-       #};
+        beszel = {
+          middlewares = [ "lan-only" ];
+          upstream = "http://${config.services.beszel.hub.host}:${toString config.services.beszel.hub.port}";
+        };
 
         # Control plane : joignable sans VPN (enrôlement, DERP sur le même host).
         headscale = {
