@@ -10,8 +10,9 @@
       ];
     };
 
+    # minfreespace par branche (=RW,500G) : chaque disque a son propre seuil
     fileSystems."/mnt/data" = {
-      device = "/mnt/disk1";
+      device = "/mnt/disk1=RW,500G";
       fsType = "fuse.mergerfs";
       depends = [ "/mnt/disk1" ];
       options = [
@@ -21,7 +22,6 @@
         "category.create=msppfrd"
         "func.getattr=newest"
         "moveonenospc=true"
-        "minfreespace=500G"
         "fsname=mergerfs"
       ];
     };
