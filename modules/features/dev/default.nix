@@ -11,7 +11,6 @@
       self.homeModules.devenv
       self.homeModules.zed
       self.homeModules.unity
-      self.homeModules.botlg
     ];
   };
 }

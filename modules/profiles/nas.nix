@@ -11,6 +11,7 @@
   flake.homeModules.nas = {
     imports = [
       self.homeModules.base
+      self.homeModules.botlg
     ];
   };
 }
