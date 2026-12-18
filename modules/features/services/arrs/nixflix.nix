@@ -100,13 +100,29 @@
               collectionType = "movies";
               paths = [ "${toString config.nixflix.mediaDir}/films-animation" ];
             };
+            "Films Papa" = {
+              collectionType = "movies";
+              paths = [ "${toString config.nixflix.mediaDir}/films-papa" ];
+            };
+            "Films misc" = {
+              collectionType = "movies";
+              paths = [ "${toString config.nixflix.mediaDir}/films-misc" ];
+            };
             "Séries" = {
               collectionType = "tvshows";
               paths = [ "${toString config.nixflix.mediaDir}/series" ];
             };
             Animes = {
               collectionType = "tvshows";
-              paths = [ "${toString config.nixflix.mediaDir}/animes" ];
+              paths = [ "${toString config.nixflix.mediaDir}/series-animes" ];
+            };
+            "Séries custom" = {
+              collectionType = "tvshows";
+              paths = [ "${toString config.nixflix.mediaDir}/series-custom" ];
+            };
+            "Séries misc" = {
+              collectionType = "tvshows";
+              paths = [ "${toString config.nixflix.mediaDir}/series-misc" ];
             };
           };
 
