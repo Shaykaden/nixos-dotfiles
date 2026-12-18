@@ -12,8 +12,8 @@
 
       nixflix = {
         enable = true;
-        mediaDir = "/data/arrs/media";
-        downloadsDir = "/data/arrs/torrent";
+        mediaDir = "/mnt/data/arrs/media";
+        downloadsDir = "/mnt/data/arrs/torrent";
 
         # serviceDependencies = [ "tailscale.service" ]; # A voir quand je pourrais l'ajouter
 
