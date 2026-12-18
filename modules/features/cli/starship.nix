@@ -7,6 +7,7 @@
       settings = {
         format = lib.concatStrings [
           " "
+          "$username"
           "$directory"
           "$git_branch"
           "$docker_context"
@@ -21,6 +22,10 @@
         ];
 
         scan_timeout = 10;
+
+        username = {
+          show_always = true;
+        };
 
         directory = {
           truncation_length = 5;
