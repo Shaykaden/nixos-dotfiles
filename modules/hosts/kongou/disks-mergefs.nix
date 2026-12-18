@@ -28,11 +28,19 @@
         ];
       };
 
+      fileSystems."/mnt/disk4" = {
+        device = "/dev/disk/by-uuid/f5a29591-71de-41aa-b54b-12532cd40382";
+        fsType = "xfs";
+        options = [
+          "noatime"
+        ];
+      };
+
       # minfreespace par branche (=RW,500G) : chaque disque a son propre seuil
       fileSystems."/mnt/data" = {
-        device = "/mnt/disk1=RW,500G:/mnt/disk2=RW,200G:/mnt/disk3=RW,550G";
+        device = "/mnt/disk1=RW,500G:/mnt/disk2=RW,200G:/mnt/disk3=RW,550G:/mnt/disk4=RW,730G";
         fsType = "fuse.mergerfs";
-        depends = [ "/mnt/disk1" "/mnt/disk2" "/mnt/disk3" ];
+        depends = [ "/mnt/disk1" "/mnt/disk2" "/mnt/disk3" "/mnt/disk4" ];
         options = [
           "allow_other"
           "use_ino"
