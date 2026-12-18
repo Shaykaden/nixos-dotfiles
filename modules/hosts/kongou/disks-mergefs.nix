@@ -12,11 +12,19 @@
         ];
       };
 
+      fileSystems."/mnt/disk2" = {
+        device = "/dev/disk/by-uuid/167344ed-63cb-4460-8fe9-d167b537b662";
+        fsType = "xfs";
+        options = [
+          "noatime"
+        ];
+      };
+
       # minfreespace par branche (=RW,500G) : chaque disque a son propre seuil
       fileSystems."/mnt/data" = {
-        device = "/mnt/disk1=RW,500G";
+        device = "/mnt/disk1=RW,500G:/mnt/disk2=RW,200G";
         fsType = "fuse.mergerfs";
-        depends = [ "/mnt/disk1" ];
+        depends = [ "/mnt/disk1" "/mnt/disk2" ];
         options = [
           "allow_other"
           "use_ino"
