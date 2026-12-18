@@ -55,8 +55,6 @@
             os = "linux";
           };
 
-          quadletConfig.DefaultDependencies = false;
-
           containerConfig = {
             ContainerName = "tracearr";
             LogDriver = "k8s-file";
@@ -68,12 +66,6 @@
             Memory = "3g";
             ShmSize = "512m";
             Ulimit = [ "nofile=65536:65536" ];
-            # resolv.conf hérite du 100.100.100.100 de Tailscale, injoignable
-            # depuis le netns rootless : plex.tv ne résout pas.
-            DNS = [
-              "1.1.1.1"
-              "9.9.9.9"
-            ];
             Environment = [
               "TZ=${config.time.timeZone}"
               "TRUST_PROXY=true"
