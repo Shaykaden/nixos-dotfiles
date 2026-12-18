@@ -37,6 +37,21 @@
         hub.appsec-configs = [ "crowdsecurity/appsec-default" ];
 
         settings = {
+          # GeoBlocking AppSec : "FR" et "" (IP privées ou inconnues de la base)
+          # passent, le reste est rejeté avant les règles WAF.
+          appsecConfigs = [
+            {
+              name = "crowdsecurity/france-only";
+              default_remediation = "ban";
+              inband.pre_eval = [
+                {
+                  filter = ''IPToCountry(req.RemoteAddr) not in ["FR", ""]'';
+                  apply = [ ''DropRequest("Forbidden Country")'' ];
+                }
+              ];
+            }
+          ];
+
           # blocklist communautaire : `cscli capi register` est joué par
           # crowdsec-setup, ordonné avant le bouncer tout en bas.
           config.api.server.online_client.credentials_path = capiCredentials;
@@ -66,6 +81,7 @@
               appsec_configs = [
                 "crowdsecurity/appsec-default"
                 "crowdsecurity/appsec-bot-*"
+                "crowdsecurity/france-only"
               ];
               labels.type = "appsec";
             }
