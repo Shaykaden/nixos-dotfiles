@@ -210,12 +210,6 @@
           };
         };
 
-        seerr = {
-          enable = true;
-          apiKey._secret = config.sops.secrets."arrs/seerr/apikey".path;
-          settings.users.newPlexLogin = true;
-        };
-
         # WireGuard : qBittorrent sort par le tunnel, l'hôte et les arrs restent
         # sur le réseau normal.
         vpn = {
@@ -296,7 +290,6 @@
       sops.secrets."arrs/prowlarr/apikey" = { };
       sops.secrets."arrs/jellyfin/apikey" = { };
       sops.secrets."arrs/jellyfin/admin-password" = { };
-      sops.secrets."arrs/seerr/apikey" = { };
       sops.secrets."tinyauth/arrs-oidc-secret" = { };
       sops.secrets."arrs/notifiarr/apikey" = { };
       # wg-quick.conf du fournisseur, lu au démarrage par l'unité du namespace

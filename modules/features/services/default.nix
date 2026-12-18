@@ -13,6 +13,7 @@
       self.nixosModules.traefik
       self.nixosModules.tinyauth
       self.nixosModules.nixflix
+      self.nixosModules.seerr
       self.nixosModules.plex
       self.nixosModules.qui
       self.nixosModules.tracearr

@@ -142,7 +142,7 @@
         ## Auth propre à Seerr : ouvert sur Internet, filtre CrowdSec seul.
         seerr = {
           middlewares = [ "crowdsec" ];
-          upstream = "http://${config.nixflix.seerr.connectionAddress}:${toString config.nixflix.seerr.port}";
+          upstream = "http://127.0.0.1:${toString config.services.seerrContainer.port}";
         };
       };
 
