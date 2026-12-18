@@ -1,6 +1,15 @@
 {
   flake.nixosModules.disks-mergefs =
-    { pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      disks = lib.filter (p: lib.hasPrefix "/mnt/disk" p) (lib.attrNames config.fileSystems);
+      mountUnit = path: "${builtins.replaceStrings [ "/" ] [ "-" ] (lib.removePrefix "/" path)}.mount";
+    in
     {
       system.fsPackages = [ pkgs.mergerfs ];
 
@@ -40,7 +49,12 @@
       fileSystems."/mnt/data" = {
         device = "/mnt/disk1=RW,500G:/mnt/disk2=RW,200G:/mnt/disk3=RW,550G:/mnt/disk4=RW,730G";
         fsType = "fuse.mergerfs";
-        depends = [ "/mnt/disk1" "/mnt/disk2" "/mnt/disk3" "/mnt/disk4" ];
+        depends = [
+          "/mnt/disk1"
+          "/mnt/disk2"
+          "/mnt/disk3"
+          "/mnt/disk4"
+        ];
         options = [
           "allow_other"
           "use_ino"
@@ -50,6 +64,26 @@
           "moveonenospc=true"
           "fsname=mergerfs"
         ];
+      };
+
+      # Racines XFS en root:root avant le montage mergerfs : systemd-tmpfiles
+      # refuse de créer sous un parent d'un autre uid (disques hérités en 99).
+      systemd.services.mergefs-disk-owner = {
+        description = "Own the XFS roots as root:root before mergerfs mounts";
+        unitConfig.DefaultDependencies = false;
+        after = map mountUnit disks;
+        requires = map mountUnit disks;
+        before = [
+          (mountUnit "/mnt/data")
+          "systemd-tmpfiles-setup.service"
+          "systemd-tmpfiles-resetup.service"
+        ];
+        wantedBy = [ (mountUnit "/mnt/data") ];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+          ExecStart = "${pkgs.coreutils}/bin/chown root:root ${lib.concatStringsSep " " disks}";
+        };
       };
     };
 }
