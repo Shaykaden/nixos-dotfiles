@@ -6,6 +6,11 @@
   flake.nixosModules.rootless =
     { identity, ... }:
     {
+      # podman-user-wait-network-online.service (Wants/After posé par quadlet
+      # sur chaque conteneur rootless) sonde network-online.target : sans lui
+      # démarrer, l'unité expire après 90 s à chaque démarrage.
+      systemd.targets.network-online.wantedBy = [ "multi-user.target" ];
+
       users.groups.${identity.containers.user}.gid = identity.containers.gid;
 
       users.users.${identity.containers.user} = {
