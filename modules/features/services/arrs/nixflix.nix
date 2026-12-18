@@ -22,7 +22,8 @@
           mediaDirs = [
             "${toString config.nixflix.mediaDir}/films"
             "${toString config.nixflix.mediaDir}/films-animation"
-            "${toString config.nixflix.mediaDir}/others-films"
+            "${toString config.nixflix.mediaDir}/films-papa"
+            "${toString config.nixflix.mediaDir}/films-misc"
           ];
           config = {
             apiKey._secret = config.sops.secrets."arrs/radarr/apikey".path;
@@ -50,8 +51,9 @@
           enable = true;
           mediaDirs = [
             "${toString config.nixflix.mediaDir}/series"
-            "${toString config.nixflix.mediaDir}/animes"
-            "${toString config.nixflix.mediaDir}/others-series"
+            "${toString config.nixflix.mediaDir}/series-animes"
+            "${toString config.nixflix.mediaDir}/series-custom"
+            "${toString config.nixflix.mediaDir}/series-misc"
           ];
           config = {
             apiKey._secret = config.sops.secrets."arrs/sonarr/apikey".path;
