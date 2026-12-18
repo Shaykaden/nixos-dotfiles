@@ -66,6 +66,13 @@
             Memory = "3g";
             ShmSize = "512m";
             Ulimit = [ "nofile=65536:65536" ];
+            # resolv.conf de pasta pointe d'abord vers 169.254.1.1 (dns-forward
+            # podman), injoignable dans ce netns statique : chaque résolution
+            # attendait 5 s avant de basculer sur le serveur suivant.
+            DNS = [
+              "1.1.1.1"
+              "9.9.9.9"
+            ];
             # netns fixe : au boot pasta copiait l'IP et les routes de wg-br
             # (namespace VPN, seule interface routée avant le bail DHCP) et le
             # conteneur restait sans route par défaut.
