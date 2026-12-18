@@ -26,14 +26,11 @@
       };
 
       config = {
+        # Pas de règle `d` pour les sous-dossiers : tmpfiles les remettrait à
+        # podman à chaque switch, alors que postgres/redis/tracearr tournent
+        # avec les comptes internes de l'image, qui les chowne au démarrage.
         systemd.tmpfiles.rules = [
           "d ${dataDir} 0750 ${serviceUser} ${serviceUser} -"
-        ]
-        ++ lib.map (d: "d ${dataDir}/${d} 0750 ${serviceUser} ${serviceUser} -") [
-          "postgres"
-          "redis"
-          "tracearr"
-          "backup"
         ];
 
         # Tracearr ne lit OIDC_CLIENT_SECRET que dans l'environnement et le
