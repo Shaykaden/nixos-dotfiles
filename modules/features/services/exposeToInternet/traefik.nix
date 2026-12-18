@@ -124,7 +124,6 @@
           subdomain = "qbit";
           middlewares = [
             "lan-only"
-            "tinyauth"
           ];
           upstream = "http://${config.nixflix.torrentClients.qbittorrent.connectionAddress}:${toString config.nixflix.torrentClients.qbittorrent.webuiPort}";
         };
