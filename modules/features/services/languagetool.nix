@@ -13,11 +13,11 @@
 # `imageHash` (nix-prefetch-docker, mêmes arguments).
 let
   imageName = "docker.io/meyay/languagetool";
-  imageTag = "6.8-15";
+  imageTag = "6.8-16";
   # digest du manifeste multi-arch : skopeo inspect --raw docker://<image>:<tag>
-  imageDigest = "sha256:c112cc6a8a197b2038245f08a9d81e888fdbfadb5b3a7ff70f3603b447cd232b";
+  imageDigest = "sha256:2db61fd2c2258f9c7e8702edec81ee9faaa9bf314452cfa865cb28868dcbc08b";
   # sha256 du tarball produit par nix-prefetch-docker (imageName/imageTag identiques)
-  imageHash = "sha256-DodsP9lehwXm3IJZCWkr/KIov3m9ZR6GifHdvov+p/c=";
+  imageHash = "sha256-tds/dhhi/F8uJow+zXmomG++0NTz0aqpyRJcjsf9T8s=";
 
   # UID/GID attendu DANS le conteneur : l'entrypoint de l'image tourne en
   # `languagetool` (783) et refuse de chown sans CAP_CHOWN — on ne lui en donne
