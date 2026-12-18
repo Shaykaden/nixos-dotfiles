@@ -68,6 +68,14 @@
 
       # Racines XFS en root:root avant le montage mergerfs : systemd-tmpfiles
       # refuse de créer sous un parent d'un autre uid (disques hérités en 99).
+      # Le rule tmpfiles couvre les switchs (pool déjà monté), le service le boot.
+      systemd.tmpfiles.settings."05-disks-mergefs" = lib.genAttrs disks (_: {
+        d = {
+          user = "root";
+          group = "root";
+        };
+      });
+
       systemd.services.mergefs-disk-owner = {
         description = "Own the XFS roots as root:root before mergerfs mounts";
         unitConfig.DefaultDependencies = false;
@@ -78,7 +86,10 @@
           "systemd-tmpfiles-setup.service"
           "systemd-tmpfiles-resetup.service"
         ];
-        wantedBy = [ (mountUnit "/mnt/data") ];
+        wantedBy = [
+          (mountUnit "/mnt/data")
+          "multi-user.target"
+        ];
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
