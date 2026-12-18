@@ -4,10 +4,7 @@
   flake.nixosModules.nas = {
     imports = [
       self.nixosModules.base
-      self.nixosModules.tailscale
-      self.nixosModules.headscale
-      self.nixosModules.headplane
-      self.nixosModules.traefik
+      self.nixosModules.services
     ];
   };
 
