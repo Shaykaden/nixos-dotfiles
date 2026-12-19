@@ -75,7 +75,6 @@
         };
 
         headplane = {
-          middlewares = [ "lan-only" ];
           upstream = "http://${config.services.headplane.settings.server.host}:${toString config.services.headplane.settings.server.port}";
         };
 
